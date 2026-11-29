@@ -12,16 +12,17 @@ should always be confirmed on the printer.
 
 [`tools/tool_stn_cutaways.py`](https://github.com/4o66/afc-xray/blob/main/tools/tool_stn_cutaways.py) in
 [afc-xray](https://github.com/4o66/afc-xray) draws all three images from afc-xray's meshes of the FilamATrix CAD.
-It needs Python 3 and nothing else, plus Inkscape for the PNGs:
+It needs Python 3 and nothing else for SVG, plus Inkscape and `cwebp`, from Google's libwebp, for the raster images:
 
 ```
 git clone https://github.com/4o66/afc-xray && cd afc-xray
-python3 tools/tool_stn_cutaways.py --png-width 1800
+python3 tools/tool_stn_cutaways.py --width 1800
 ```
 
-The images are written to `build/tool_stn/`. `tools/guidler_stop.py` in the same folder works out where a ramming
-load stalls at the gears (step 4 below). For another toolhead, the script is a starting point: its inputs (part
-numbers, heights, cut settings) are set near the top. The method below is what it does.
+The images are written to `build/tool_stn/` as SVG and lossless WebP, the format the docs use. `--format png` writes
+PNG instead, and `--svg-only` writes only the SVGs. `tools/guidler_stop.py` in the same folder works out where a
+ramming load stalls at the gears (step 4 below). For another toolhead, the script is a starting point: its inputs
+(part numbers, heights, cut settings) are set near the top. The method below is what it does.
 
 ## What the drawings show
 
@@ -145,7 +146,7 @@ Inputs:
 - variable_retract_length [20], variable_pushback_length [10], slicer toolchange retract [0], short_move_dis [10].
 - The cut macro: [path to Cut.cfg, or "AFC default"].
 
-Method (follow https://afcproject.github.io/Documentation/toolhead/tool_stn_cutaways/ ; the reference
+Method (follow https://www.afcproject.dev/toolhead/tool_stn_cutaways.html ; the reference
 implementation for a FilamATrix CW2 is tools/tool_stn_cutaways.py in https://github.com/4o66/afc-xray ):
 1. Convert the STEP parts to triangle meshes. Put the filament axis on Z and Z = 0 at the nozzle face.
 2. Section every part with a plane through the filament axis (offset about 0.001 mm), chain the crossing segments
@@ -164,7 +165,8 @@ implementation for a FilamATrix CW2 is tools/tool_stn_cutaways.py in https://git
 8. Check in code before writing any image: no label box overlaps a part section, the filament, another label or
    another label's leader line; leader lines are thinner than part outlines and neutral in color. If labels cannot
    fit, use numbered markers with a table.
-9. Export SVG, and PNG at about 1800 px wide. Report A and B for each setup, every assumption, and the CAD license.
+9. Export SVG, and lossless WebP at about 1800 px wide. Report A and B for each setup, every assumption, and the
+   CAD license.
 
 Do not present predictions as measurements. Mark the predicted tool_stn on each image so a measured value can be
 added as a footnote after testing on the printer.

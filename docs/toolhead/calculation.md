@@ -200,21 +200,21 @@ crucial for ensuring that the toolhead operates correctly with the AFC system.
 
     === "Ramming"
 
-        <center>![tool_stn with a ram buffer](../assets/images/toolhead_calibration/tool_stn/cutaway_ramming.png)</center>
+        <center>![tool_stn with a ram buffer](../assets/images/toolhead_calibration/tool_stn/cutaway_ramming.webp)</center>
 
         The load stops where the filament tip stalls against the stationary extruder gears and the buffer expands. The
         exact stall point depends on the gears and the condition of the filament tip.
 
     === "`pin_tool_start` only"
 
-        <center>![tool_stn with pin_tool_start only](../assets/images/toolhead_calibration/tool_stn/cutaway_single.png)</center>
+        <center>![tool_stn with pin_tool_start only](../assets/images/toolhead_calibration/tool_stn/cutaway_single.webp)</center>
 
         The load stops at the `pin_tool_start` trigger, so `tool_stn` is 30mm longer than with `pin_tool_end` on the same
         toolhead.
 
     === "With `pin_tool_end`"
 
-        <center>![tool_stn with pin_tool_start and pin_tool_end](../assets/images/toolhead_calibration/tool_stn/cutaway_dual.png)</center>
+        <center>![tool_stn with pin_tool_start and pin_tool_end](../assets/images/toolhead_calibration/tool_stn/cutaway_dual.webp)</center>
 
         The load stops 30mm past the `pin_tool_start` trigger: three 10mm steps until `pin_tool_end` triggers.
 
