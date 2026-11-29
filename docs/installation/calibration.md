@@ -40,7 +40,7 @@ The function `CALIBRATE_AFC` can be called in the console to calibrate distances
 For Anycubic ACE units, lanes do not have a load switch. On an ACE 2, AFC first feeds `stage_initial_dist` (default 330mm)
 so the ACE grips the filament, then feeds `dist_hub` to park the lane just before the hub.
 
-- `dist_hub` for each lane is the distance from where the ACE grips the filament to where the lane parks.
+- `dist_hub` for each lane is the distance from the end of `stage_initial_dist` to the hub.
 - `afc_bowden_length` is the distance from where the lane parks to the toolhead sensor.
 
 !!! note
