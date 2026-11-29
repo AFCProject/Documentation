@@ -91,9 +91,16 @@
             number for your setup.
         
         #### Verify MCU config file
-        In AFC/mcu/EMU_(x).cfg file verify that mcu entries looks correct and has all your MCU lanes listed
+        In `AFC/mcu/EMU_(x).cfg`, verify that `mcu` lists all lane MCUs for EBB/SLB, or just
+        `EMU_(x)` for [EMB-C](https://github.com/jacksky6/EMB-C). Set the CAN UUID or serial path
+        in `AFC/AFC_EMU_(x).cfg`. EMB-C uses one MCU section for all lanes.
 
         #### Verify Temperature Sensor
+        EMB-C includes MCU temperature monitoring. Configure temperature and humidity sensors
+        separately with the [TCA9548A add-on](https://github.com/jacksky6/TCA9548A-klipper-addon).
+
+        The following sensor settings apply to EBB/SLB only.
+
         Config file defaults to using BME280 temperature, if you are using the AHT20 sensor then the following needs to
         be updated in your AFC/AFC_EMU_(x).cfg file. There are also comments in this file to help you update to use the
         correct settings
@@ -122,8 +129,7 @@
         1. Repeat for all lanes
 
         #### Verifying Led Indicator Settings
-        Config file defaults to using ebb36/42 settings, if using SLB board make the following changes for all your
-        lanes.
+        Adjust the generated settings only if they do not match your LED hardware.
 
         === "EBB36/42"
             1. Uncomment the following AFC_led config section:
@@ -173,6 +179,27 @@
                 ```
             1. Repeat for all lanes
 
+        === "EMB-C"
+
+            1. In `[AFC_stepper lane(x)]`, verify the LED indexes:
+                ```ini
+                led_index: EMU_(x)_Indicator_(x):1-4
+                led_spool_index: EMU_(x)_Indicator_(x):5
+                ```
+
+            1. Verify the following AFC_led config section:
+                ```ini
+                [AFC_led EMU_(x)_Indicator_(x)]
+                pin: EMU_(x):RGB(x)
+                chain_count: 5
+                color_order: GRBW
+                initial_RED: 0.0
+                initial_GREEN: 0.0
+                initial_BLUE: 0.0
+                initial_WHITE: 0.0
+                ```
+            1. Repeat for all lanes
+
         #### Using non sensorless hubs
         By default AFC EMU configs are setup to run with ["sensorless"
         hubs](../configuration/AFC_UnitType_1.cfg.md#notes-about-default-emu-config-setup), if you would like to use a
@@ -199,6 +226,42 @@
             feed_speed: 100.0
             retract_speed: 100.0
             ```
+
+    === "Creality CFS"
+        In your `AFC/AFC_CFS_1.cfg` config file:
+
+        - `serial`: run `ls /dev/serial/by-id/` before and after plugging in the cable; the entry that appears is the
+          cable. With Creality's CFS kit cable (the tested connection) it is a `usb-1a86_...` device, the CH340 inside
+          the cable; another USB to RS-485 adapter should work but is untested. Every box on a chain uses the same
+          `serial`.
+        - `cutter_sensor_pin`: uncomment and set it to your cutter switch's pin, if it is wired to a Klipper pin. Set
+          it on one box only; the other boxes on the chain use it.
+        - Lanes are `unit: CFS_1:1` to `CFS_1:4` for slots A-D, left to right. Don't give them `prep` or `load` pins;
+          the box reports filament presence itself.
+        - For more boxes, get box 1 working on its own first, then add one box at a time with the installer's `A`
+          option (see [Additional Units](../additional-units/index.md#creality-cfs)). With two or more boxes on a
+          chain every box needs `box_uid`, or Klipper refuses the config.
+
+        In `AFC/AFC_Hardware.cfg`, `[AFC_extruder extruder]`:
+
+        - `pin_tool_start`: your toolhead filament sensor's pin.
+        - `tool_stn`: the distance from that sensor to the nozzle (see [Hotend values](06-hotend-values.md)).
+        - `tool_stn_unload: 0` and `tool_load_speed: 10`.
+
+        In `AFC/AFC.cfg`, `[AFC]`, edit the existing lines rather than adding new ones (Klipper uses the last copy of
+        an option):
+
+        | Option | Set to | Why |
+        |---|---|---|
+        | `tool_cut` / `tool_cut_cmd` | `True` / `AFC_CUT` | Cuts at the toolhead before the box pulls the filament back |
+        | `poop` | `True` | Purges after a color change |
+
+        Set the park, cut, poop, kick and wipe positions for your printer as described on the
+        [Macro variables](07-macro-variables.md) page.
+
+        !!! note
+            After installing or updating, restart the Klipper service rather than running `FIRMWARE_RESTART`, which
+            keeps the old Python code loaded.
 
     === "Toolchangers"
         Be sure to look over the toolchanger [configuration](../toolchanger/configuration.md) documentation to know what
@@ -231,11 +294,11 @@
     1. Navigate down to Snapmaker Components section and in the drop down for Enable AFC-Klipper-Add-On Plugin, choose
         `Enable`, then select `Confirm`.  
         __Note: Do not enable `AFC Lite via Fluidd/Mainsail` version, this is not the full version of AFC.__
-    ![afc_enable](../assets/images/u1/afc_u1_enable.png)
+    ![afc_enable](../assets/images/u1/afc_u1_enable.webp)
     1. Once that is done and the box shows `SUCCESS: Setting updated successfully`, navigate back to your printers
         fluidd interface. If enable was done correctly, the T0-T31 tools should now only show T0-T3 and your AFC panel
         should look something like below and there should not be any Klipper errors.
-    ![afc_enabled](../assets/images/u1/afc_u1_enabled.png)
+    ![afc_enabled](../assets/images/u1/afc_u1_enabled.webp)
     1. The error that shows up is normal and can be ignored and closed out with the `x` on the right. If it keeps
         showing up please consult for help in the AFCProject discord.
 
