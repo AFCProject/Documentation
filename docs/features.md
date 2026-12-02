@@ -182,6 +182,8 @@ Endpoint returns all mapped tools in system in a JSON format like the following:
     "value": {
         "T0": {
             "color": "#122B44",
+            "colors": ["#122B44"],
+            "color_mode": "solid",
             "td": 4.0,
             "material": "ASA",
             "vendor_name": "West3D",
@@ -196,7 +198,9 @@ Endpoint returns all mapped tools in system in a JSON format like the following:
             "initial_weight": "1000"
         },
         "T1": {
-            "color": "#122B44",
+            "color": "#FFD700",
+            "colors": ["#FFD700", "#C0C0C0"],
+            "color_mode": "coaxial",
             "td": 4.0,
             "material": "ASA",
             "vendor_name": "West3D",
@@ -212,6 +216,8 @@ Endpoint returns all mapped tools in system in a JSON format like the following:
         },
         "T2": {
             "color": "",
+            "colors": [],
+            "color_mode": "",
             "material": "",
             "vendor_name": "",
             "name": "",
@@ -229,6 +235,12 @@ Endpoint returns all mapped tools in system in a JSON format like the following:
 ```
 
 - Color: Current color filament loaded in lane, if filament was scanned with TD-1 then TD-1 scanned color is returned  
+- Colors: Every color of the filament in order, each as `#RRGGBB`. A single-color filament gives a one-entry list, and
+  an empty lane gives an empty list. Set from a Spoolman spool's `multi_color_hexes`, or with the `COLORS` parameter of
+  [SET_COLOR](klipper/internal/spool.md#AFC_spool.AFCSpool.cmd_SET_COLOR). See
+  [Multi-color filaments](features/spoolman.md#multi-color-filaments)  
+- Color Mode: How the colors run: `solid` for one color, `gradient` when the color changes along the filament's length,
+  or `coaxial` when the colors run side by side, as in dual-color silk. Empty when the lane has no color  
 - TD : Transmission distance if TD-1 is connected and enabled in system  
 - Material: Material from spoolman or when manually entered with
   [SET_MATERIAL](klipper/internal/spool.md#AFC_spool.AFCSpool.cmd_SET_MATERIAL) macro  
