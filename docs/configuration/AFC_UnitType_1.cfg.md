@@ -1879,6 +1879,10 @@ load_contact_pct: 82
 #    Default: 82   Minimum: 55   Maximum: 98
 #    Buffer percentage that counts as "filament met resistance" during a
 #    load.
+arrival_contact_pct: 98
+#    Default: <load_contact_pct>   Minimum: 55   Maximum: 98
+#    Buffer percentage that ends a feed to the head sensor short of it.
+#    BMCU-Klipper feeds a Snapmaker U1 head at 98, which the template sets.
 feed_timeout: 100
 #    Default: 100   Minimum: 1   Maximum: 300
 #    Seconds a single feed may run.
@@ -1973,8 +1977,12 @@ u1_park_on_unload: False
 #    False, the head stays on the carriage, ready for the next load.
 ```
 
-On a U1 head, set `tool_stn: 50` in the `[AFC_extruder]` the BMCU feeds. `tool_stn` is measured from the head's
-filament sensor to the nozzle.
+On a U1 head, set `tool_stn: 50`, `tool_stn_unload: 120` and `tool_unload_speed: 10` in the `[AFC_extruder]` the
+BMCU feeds. `tool_stn` is measured from the head's filament sensor to the nozzle. An unload pulls the filament out of
+the head with the extruder, up to `tool_stn_unload` at `tool_unload_speed` in steps of `short_move_dis`, until the head
+sensor reads clear; the BMCU pulls out what the extruder could not. The template sets `short_move_dis: 5` for the unit.
+Before the bite, a load runs AFC's `park_cmd` to move the head over the purge chute when `park` is enabled in
+`AFC.cfg`.
 
 The lanes and the hub of a BMCU look like this:
 
