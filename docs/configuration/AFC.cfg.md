@@ -366,6 +366,13 @@ enable_multiple_mapping: False
 #    When enabling, AFC allows the use of mapping multiple T(n) macros to a single
 #    lane and also allows adding "virtual tools" with AFC_ADD_MAPPING macro. This 
 #    can also be enabled by running AFC_ENABLE_MULTIPLE_MAPPING ENABLE=1 macro.
+#u1_outside_map_enable: False
+#    Default: False
+#    Snapmaker U1 only. When enabled, starting a print with more than 4 colors from
+#    the printer's screen or Snapmaker Orca pauses and shows a prompt letting you pick
+#    which loaded lane goes with each T(n) macro, instead of AFC cancelling the print.
+#    See [Snapmaker](../toolchanger/snapmaker.md#printing-with-more-than-4-colors)
+#    for details.
 ```
 
 ### Multiple Extruder variables only
