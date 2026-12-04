@@ -521,6 +521,7 @@ variable_purge_start              : 0.6
 variable_part_cooling_fan         : True      
 variable_part_cooling_fan_speed   : 1.0     
 variable_purge_cool_time          : 2
+variable_part_cooling_only_cool_poop : False
 variable_purge_length             : 72.111
 variable_purge_length_minimum     : 60.999
 variable_purge_length_modifier    : 1
@@ -619,6 +620,13 @@ variable_purge_length_addition    : 0
     Default: `2`  
     This is the value that is used to define the time to cool down the part cooling fan. 
     This value should be set to a value in seconds.
+
+-----
+=== "variable_part_cooling_only_cool_poop"
+    Default: `False`  
+    When set to `True` with `variable_part_cooling_fan`, the fan is off while extruding and runs at
+    `variable_part_cooling_fan_speed` only during `variable_purge_cool_time`.
+    This value should be set to `True` or `False`.
 
 -----
 === "variable_purge_length"
