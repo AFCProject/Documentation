@@ -1822,6 +1822,6 @@ Shows a CFS box's temperature and humidity.
 ``` cfg
 [temperature_sensor CFS_1]
 sensor_type: aht2x
-cfs_unit: CFS_1
-#    The [AFC_CFS] unit to read.
+afc_type: CFS
+cfs_unit: CFS_1   #    The [AFC_CFS] unit to read.
 ```
