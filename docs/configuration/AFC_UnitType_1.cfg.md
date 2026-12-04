@@ -1449,6 +1449,19 @@ feed_speed: 100.0
 retract_speed: 100.0
 #    Default: 100.0
 #    Speed in mm/s to retract filament. Capped at `max_feed_speed`.
+reactive_feed_threshold: 5.0
+#    Default: 5.0   Minimum: 0.5
+#    During tip forming/toolhead cutting on an unload, mm the toolhead
+#    extruder must push filament back out before the ACE pulses a feed to
+#    keep up, so filament isn't stretched or broken against a stopped unit.
+reactive_unwind_threshold: 5.0
+#    Default: 5.0   Minimum: 0.5
+#    Same as `reactive_feed_threshold`, but for how far the extruder must
+#    pull filament in before the ACE pulses an unwind to keep up.
+reactive_unwind_poll_interval: 0.05
+#    Default: 0.05   Minimum: 0.01
+#    Seconds between checks of the toolhead extruder position while the
+#    reactive feed/unwind assist is active.
 prep_ready_timeout: 90.0
 #    Default: 90.0   Minimum: 1.0
 #    Maximum seconds to wait for the unit's own load-to-toolhead-and-back
@@ -1473,6 +1486,12 @@ load_approach_length: 30.0
 load_approach_speed: 50.0
 #    Default: 50.0   Minimum: 1.0
 #    Speed in mm/s used for the final `load_approach_length` approach move.
+load_gear_push: 20.0
+#    Default: 20.0   Minimum: 0.0
+#    When a toolhead sensor sits above the extruder gears (`tool_stn` > 0),
+#    mm the unit keeps feeding past the sensor alongside the extruder move
+#    so the filament tip reaches the gears instead of the extruder turning
+#    on nothing. Capped at `tool_stn`.
 eject_buffer: 475.0
 #    Default: 475.0   Minimum: 0.0
 #    Extra distance in mm (beyond `dist_hub`) to retract when ejecting a

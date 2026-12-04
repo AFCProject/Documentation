@@ -45,6 +45,18 @@ way on both units.
 ### Calibration & Testing
 
 -----
+[AFC_ACE_FEED_TEST]
+::: AFC_ACE.afcACE.cmd_AFC_ACE_FEED_TEST
+    options:
+      docstring_style: numpy
+      heading_level: 4
+-----
+!!! note
+    The commands below are documented for reference only. Calibration for ACE units should be
+    run through the normal [AFC_CALIBRATION](calibration.md#AFC_functions.afcFunction.cmd_AFC_CALIBRATION)
+    prompt/macro, not by calling these directly.
+
+-----
 [AFC_ACE_CALIBRATE]
 ::: AFC_ACE.afcACE.cmd_AFC_ACE_CALIBRATE
     options:
@@ -59,8 +71,29 @@ way on both units.
       heading_level: 4
 
 -----
-[AFC_ACE_FEED_TEST]
-::: AFC_ACE.afcACE.cmd_AFC_ACE_FEED_TEST
+[AFC_ACE_CALIBRATE_HUB_CONFIRM_EJECT]
+::: AFC_ACE.afcACE.cmd_AFC_ACE_CALIBRATE_HUB_CONFIRM_EJECT
+    options:
+      docstring_style: numpy
+      heading_level: 4
+
+-----
+[AFC_ACE_CALIBRATE_HUB_EJECT]
+::: AFC_ACE.afcACE.cmd_AFC_ACE_CALIBRATE_HUB_EJECT
+    options:
+      docstring_style: numpy
+      heading_level: 4
+
+-----
+[AFC_ACE_CALIBRATE_HUB_RUN]
+::: AFC_ACE.afcACE.cmd_AFC_ACE_CALIBRATE_HUB_RUN
+    options:
+      docstring_style: numpy
+      heading_level: 4
+
+-----
+[AFC_ACE_CALIBRATE_HUB_CANCEL]
+::: AFC_ACE.afcACE.cmd_AFC_ACE_CALIBRATE_HUB_CANCEL
     options:
       docstring_style: numpy
       heading_level: 4
