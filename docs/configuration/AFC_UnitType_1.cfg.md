@@ -1369,13 +1369,15 @@ maximum_servo_angle: 180
 ## [temperature_oams] / [temperature_sensor sensor_name] Section (OpenAMS)
 
 If your unit has an OpenAMS HDC1080-based temperature/humidity sensor installed, it can be defined using the
-`temperature_oams` module and sensor type. This sensor reports both temperature and humidity, and can optionally
-report itself to Mainsail/Fluidd as an `aht3x` sensor for GUI compatibility.
+shared `aht2x` sensor type AFC registers for its temperature sensors. This sensor reports both temperature and
+humidity, and registers itself to Mainsail/Fluidd as an `aht10` object so they display it as a supported sensor
+type.
 
 !!! note
 
-    Both sections shown below are required. The empty `[temperature_oams]` section loads the module, while the
-    `[temperature_sensor <sensor_name>]` section with `sensor_type: temperature_oams` defines the actual sensor.
+    Both sections shown below are required. The empty `[temperature_oams]` section loads the module backing this
+    sensor, while the `[temperature_sensor <sensor_name>]` section with `sensor_type: aht2x` defines the actual
+    sensor.
 
 ``` cfg
 [temperature_oams]
@@ -1383,8 +1385,15 @@ report itself to Mainsail/Fluidd as an `aht3x` sensor for GUI compatibility.
 #    temperature_oams module.
 
 [temperature_sensor sensor_name]
-sensor_type: temperature_oams
-#    This parameter must be provided and set to `temperature_oams`.
+sensor_type: aht2x
+#    This parameter must be provided and set to `aht2x`. `temperature_oams`
+#    also works directly in place of `aht2x` if you don't need the shared
+#    alias.
+afc_type: OpenAMS
+#    Default: auto-detected
+#    Tells AFC which backing sensor class `sensor_type: aht2x` resolves to.
+#    Only needed if AFC can't auto-detect it from `i2c_mcu`/`i2c_bus` being
+#    present below.
 i2c_mcu: mcu_name
 #    Default: mcu
 #    Name of the MCU that the sensor's I2C bus is connected to.
@@ -1445,7 +1454,7 @@ heater_enabled: False
 #    drive off condensation in humid environments.
 simulate_supported_sensor_mainsail: True
 #    Default: True
-#    If True, the sensor also registers itself as an `aht3x` printer
+#    If True, the sensor also registers itself as an `aht10` printer
 #    object so that Mainsail/Fluidd, which do not natively recognize
 #    `temperature_oams`, will display it in the GUI as a supported
 #    sensor type.
@@ -1647,6 +1656,58 @@ eject_buffer: 475.0
 #    Default: 475.0   Minimum: 0.0
 #    Extra distance in mm (beyond `dist_hub`) to retract when ejecting a
 #    hub-staged lane.
+```
+
+## [temperature_sensor sensor_name] Section (ACE)
+
+If you want the ACE's own temperature (and, on an ACE 2, humidity) shown on the Mainsail/Fluidd temperature
+card, add a `[temperature_sensor <sensor_name>]` section using the `temperature_ace` sensor type, or the shared
+`aht2x` alias.
+
+!!! note
+
+    Place this section after the unit's own `[AFC_ACE unit_name]`/`[AFC_ACE2 unit_name]` section, which
+    registers the sensor type; placed before it, Klipper stops with "Unknown temperature sensor".
+
+``` cfg
+[temperature_sensor sensor_name]
+sensor_type: temperature_ace
+#    This parameter must be provided, set to `temperature_ace` or `aht2x`.
+#    `aht2x` is required instead of `temperature_ace` for Fluidd to show
+#    humidity on an ACE 2.
+afc_type: ACE
+#    Default: auto-detected
+#    Tells AFC which backing sensor class `sensor_type: aht2x` resolves to.
+#    Only needed if AFC can't auto-detect it from `ace_unit` being present
+#    below. Use `ACE2` for an ACE 2 Pro unit; `ACE` and `ACE2` behave
+#    identically.
+ace_unit: Ace1
+#    Default: Ace1
+#    Name of the `[AFC_ACE unit_name]`/`[AFC_ACE2 unit_name]` section this
+#    sensor reads its cached temperature (and humidity, ACE 2 only) from.
+channel: default
+#    Default: default
+#    Valid values: default, box1, box2, ptc1, ptc2, env
+#    ACE 2 only. Which of the unit's thermal channels to report. `default`
+#    is the single box/env temperature (the only option on a V1 ACE Pro),
+#    while `box1`/`box2` (chamber), `ptc1`/`ptc2` (dryer heater), and `env`
+#    report the individual sensors an ACE 2 exposes via `GET_TEMP`. Add a
+#    separate `[temperature_sensor]` section per channel you want to watch.
+min_temp: 0
+#    This parameter must be provided. Minimum allowed temperature in
+#    degrees Celsius. A reading below this (while still above 0) triggers
+#    a printer shutdown.
+max_temp: 70
+#    This parameter must be provided. Maximum allowed temperature in
+#    degrees Celsius; readings above it trigger a printer shutdown. Keep
+#    this above `max_dryer_temperature`.
+simulate_supported_sensor_mainsail: True
+#    Default: True
+#    If True, the sensor also registers itself as an `aht10` printer
+#    object so that Mainsail/Fluidd, which do not natively recognize
+#    `temperature_ace`, will display it in the GUI as a supported sensor
+#    type, and Fluidd shows humidity (ACE 2 only) when paired with
+#    `sensor_type: aht2x`.
 ```
 
 ## [AFC_CFS unit_name] Section
