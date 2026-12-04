@@ -71,6 +71,7 @@ nav:
               - OpenAMS Commands: klipper/internal/openams.md
               - ACE Pro 1/2 Commands: klipper/internal/ace.md
               - Creality CFS Commands: klipper/internal/cfs.md
+              - BMCU Commands: klipper/internal/bmcu.md
           - External Macros: klipper/external/macros.md
       - Configuration Examples: configuration/configuration_examples.md
       - Calibration Process: installation/calibration.md

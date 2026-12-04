@@ -40,6 +40,9 @@ different types) can be combined on the same printer. See
   serial connection, so there are no steppers or pins to configure.
 - **Creality CFS**: Creality's 4-slot filament box. It moves filament itself over its own RS-485
   connection, so there are no steppers or pins to configure. Up to four boxes share one chain.
+- **BMCU**: A 4-channel filament changer running the
+  [BMCU-Klipper](https://github.com/jarczakpawel/BMCU-Klipper) firmware. It moves filament itself over its own
+  USB serial connection, so there are no steppers or pins to configure.
 
 In addition to these standalone units, AFC also supports [**toolchangers**](toolchanger/overview.md),
 including multi-toolhead setups managed through klipper-toolchanger, standalone toolheads (with or
