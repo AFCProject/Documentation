@@ -32,7 +32,7 @@ Since Snapmaker has a custom and heavily modified version of Klipper, the follow
   the 4 physical extruders a tool number uses, with no concept of an AFC lane, so once more than
   one lane can feed the same physical extruder there's no way for AFC to determine which lane was
   intended on its own. With the setting off (the default), these prints need to be started from
-  the printer's file browser instead, where AFC can map lanes correctly. See
+  the Fluidd/Mainsail file browser job selection instead, where AFC can map lanes correctly. See
   [Printing with more than 4 colors](#printing-with-more-than-4-colors) below.
 
 And much more that has not been discovered yet.
