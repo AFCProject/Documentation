@@ -1814,3 +1814,192 @@ extruder: extruder
 unit: CFS_2:1
 # ... lane6-lane8 with unit: CFS_2:2 to CFS_2:4
 ```
+
+## [AFC_BMCU unit_name] Section
+
+The following options are available in the `[AFC_BMCU unit_name]` section of the `AFC_UnitType_1.cfg` file. These
+options control the configuration of the AFC system when interfacing with a BMCU running the
+[BMCU-Klipper](https://github.com/jarczakpawel/BMCU-Klipper) firmware. The BMCU is not a Klipper MCU; AFC talks to
+its firmware over the BMCU's own USB serial port and the BMCU moves filament itself, so there are no pins or steppers
+in this section. Its lanes are plain `[AFC_lane]` sections with `unit: <unit_name>:<1-4>` for the BMCU's channels and
+no `prep` or `load` pins; the BMCU reports filament presence itself.
+
+The BMCU must run BMCU-Klipper's firmware 1.0.4 (the firmware of its release 1.1.1); any other firmware is refused.
+Do not install BMCU-Klipper's own `[bmcu]` Klipper module alongside AFC, because only one host can own the serial
+port.
+
+The BMCU has no hub switch, so its `[AFC_hub]` uses `switch_pin: virtual`. The point where the four lanes join the
+shared tube is called the merger. Each lane's `dist_hub` is the distance from its channel switch to the merger, and
+the hub's `afc_bowden_length` is the distance from the merger to the toolhead sensor. The extruder the BMCU feeds
+needs a toolhead sensor.
+
+Like other units, `[AFC_BMCU]` also accepts the common unit-level options documented in the
+[AFC_BoxTurtle](#afc_boxturtle-unit_name-section) section above (`hub`, `extruder`, `buffer`, etc.); only options
+specific to `AFC_BMCU` are listed below.
+
+``` cfg
+[AFC_BMCU BMCU_1]
+serial_port: /dev/serial/by-id/usb-XXXXXXXX-if00
+#    Default: <none>
+#    Serial port of the BMCU. Run `ls -l /dev/serial/by-id/` to find it.
+#    This parameter must be provided.
+baud_rate: 115200
+#    Default: 115200
+#    Serial speed. The firmware uses 115200; there is no need to change it.
+load_speed: 80
+#    Default: 80   Minimum: 10   Maximum: 120
+#    Feed speed in mm/s. This and the other motion settings below are sent
+#    to the BMCU on every connect.
+pull_speed: 80
+#    Default: 80   Minimum: 10   Maximum: 120
+#    Pull-back speed in mm/s.
+pull_speed_end: 12
+#    Default: 12   Minimum: 4   Maximum: 40
+#    Speed in mm/s at the end of a pull-back.
+load_pressure_pct: 82
+#    Default: 82   Minimum: 75   Maximum: 95
+#    Buffer pressure the BMCU holds while feeding. The template sets 95.
+jam_timeout: 20
+#    Default: 20   Minimum: 1   Maximum: 120
+#    Seconds without movement that count as a jam.
+before_pullback_target_pct: 40
+#    Default: 40   Minimum: 20   Maximum: 60
+#    Buffer target of the gentle retract that runs while the tip is formed.
+unload_retract: 200
+#    Default: 200   Minimum: 10   Maximum: 2000
+#    The firmware's default pull-back in mm. The BMCU stops early when the
+#    filament clears its channel switch and parks the tip there.
+autoload_length: 120
+#    Default: 120   Minimum: 10   Maximum: 1000
+#    Distance in mm used by the BMCU's own autoload.
+system_led_color: FFFFFF
+#    Default: FFFFFF
+#    Color of the BMCU's system LED, as RRGGBB.
+load_contact_pct: 82
+#    Default: 82   Minimum: 55   Maximum: 98
+#    Buffer percentage that counts as "filament met resistance" during a
+#    load.
+feed_timeout: 100
+#    Default: 100   Minimum: 1   Maximum: 300
+#    Seconds a single feed may run.
+bowden_overshoot: 100
+#    Default: 100   Minimum: 0
+#    Distance in mm a load may feed past `dist_hub` plus `afc_bowden_length`
+#    before it is called a failure to reach the toolhead.
+unload_timeout: 60
+#    Default: 60   Minimum: 1
+#    Seconds a pull-back or an eject may run.
+rewind_on_unload: False
+#    Default: False
+#    When False, an unload forms the tip, retracts the filament out of the
+#    head and stops there. The lane is then "Unloaded": out of the head but
+#    still in the shared tube. Use this for lanes behind passive rewinders.
+#    When True, the BMCU pulls the tip back to just behind the merger and
+#    leaves it staged there.
+lane_change_retract: ask
+#    Default: ask - this is to account for the BMCU not having respoolers
+#    What a load does when another lane of this unit is Unloaded and in the
+#    way. `ask` shows a prompt offering to retract those lanes with the
+#    BMCU, to do so every time, or to confirm you pulled them back by hand;
+#    in a print it pauses. `unit` automatically retracts to the merger and carries on with
+#    the load.
+load_to_hub: True
+#    Default: <the lane's own load_to_hub>
+#    Stage inserted filament at the merger: feed `dist_hub` so the tip stops
+#    just before the shared tube. A `dist_hub` under 5 mm (not calibrated)
+#    stages nothing. Set it here to override AFC's `load_to_hub` for this
+#    unit.
+feed_retries: 2
+#    Default: 2   Minimum: 0   Maximum: 5
+#    Times a feed that the buffer stopped short of the head sensor is fed
+#    again for the rest of its distance. 0 fails at the first stop.
+prep_pull_distance: 100
+#    Default: 100   Minimum: 10   Maximum: 2000
+#    Distance in mm PREP pulls and pushes to find filament the gears hold.
+#    Capped by `dist_hub`.
+head_probe_distance: 50
+#    Default: 50   Minimum: 10   Maximum: 2000
+#    Distance in mm each lane of a head is pulled back to find whose
+#    filament is at the head sensor before a load.
+stop_follow_on_idle: True
+#    Default: True
+#    A lane in its toolhead follows the extruder only while the toolhead is
+#    active, and stops once it is still.
+passive_when_idle: True
+#    Default: True
+#    A channel with filament rests with its motor off while the toolhead is
+#    still and no operation runs. False leaves the BMCU re-centering its
+#    buffer.
+readings_log_interval: 2
+#    Default: 2   Minimum: 0   Maximum: 60
+#    Seconds between channel readings in `AFC.log` while a motor runs or an
+#    operation is active. 0 turns the readings log off.
+readings_log_idle_interval: 60
+#    Default: 60   Minimum: 1   Maximum: 3600
+#    Seconds between channel readings in `AFC.log` at rest.
+```
+
+The following options only apply when the BMCU feeds a Snapmaker U1 head:
+
+``` cfg
+bite_mm: 8
+#    Default: 8   Minimum: 1   Maximum: 40
+#    Distance in mm the extruder pushes into its gears after the head
+#    sensor triggers.
+bite_feed: 180
+#    Default: 180   Minimum: 10   Maximum: 3000
+#    Speed of `bite_mm` in mm/min.
+capture_mm: 28
+#    Default: 28   Minimum: 1   Maximum: 150
+#    Distance in mm pushed after the bite.
+capture_feed: 300
+#    Default: 300   Minimum: 10   Maximum: 5000
+#    Speed of `capture_mm` in mm/min.
+bite_retries: 2
+#    Default: 2   Minimum: 1   Maximum: 3
+#    Times the bite, the push and the coil check are tried.
+u1_coil_threshold_hard: 1500
+#    Default: 1500   Minimum: 0
+#    Coil change that proves filament reached the nozzle.
+u1_coil_threshold_soft: 800
+#    Default: 800   Minimum: 0
+#    The same for TPU, TPE and other flexible materials.
+u1_prestage_park_timeout: 20
+#    Default: 20   Minimum: 0   Maximum: 60
+#    Seconds the head may take to read parked before the BMCU's pull-back.
+u1_park_on_unload: False
+#    Default: False
+#    When True, a U1 head is docked before the pull-back of an unload. When
+#    False, the head stays on the carriage, ready for the next load.
+```
+
+On a U1 head, set `tool_stn: 50` in the `[AFC_extruder]` the BMCU feeds. `tool_stn` is measured from the head's
+filament sensor to the nozzle.
+
+The lanes and the hub of a BMCU look like this:
+
+``` cfg
+[AFC_lane lane1]
+unit: BMCU_1:1
+dist_hub: 60
+#    Distance in mm from the channel switch to the merger.
+#    `CALIBRATE_AFC LANE=lane1` measures and saves it;
+#    `AFC_BMCU_SET_MERGER_DIST` sets it by hand.
+
+# ... lane2-lane4 with unit: BMCU_1:2 to BMCU_1:4
+
+[AFC_hub BMCU_1_hub]
+switch_pin: virtual
+afc_bowden_length: 900
+#    Distance in mm from the merger to the toolhead sensor.
+#    `CALIBRATE_AFC BOWDEN=lane1` measures and saves it.
+```
+
+After the first boot, calibrate in this order:
+
+1. With every channel empty, run `AFC_BMCU_CALIBRATE_BUFFER UNIT=BMCU_1` once and follow the steps it prints. Loads
+   refuse to run on a channel whose buffer is not calibrated.
+1. Insert a spool and run `CALIBRATE_AFC LANE=<lane>` on each lane to measure its `dist_hub`.
+1. Run `CALIBRATE_AFC BOWDEN=<lane>` on one lane to measure the hub's `afc_bowden_length`.
+
+The BMCU specific commands are listed in [BMCU Commands](../klipper/internal/bmcu.md).
