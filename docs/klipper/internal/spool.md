@@ -100,3 +100,23 @@ using a spool tracking system such as [Spoolman](https://github.com/Donkie/Spool
     options:
       docstring_style: numpy
       heading_level: 3
+
+-----
+!!! warning
+    The commands below are documented for reference only. They're the button targets behind the
+    Snapmaker U1 lane-mapping prompt (see [Printing with more than 4 colors](../../toolchanger/snapmaker.md#printing-with-more-than-4-colors))
+    and should not be called directly.
+
+-----
+[AFC_SNAPMAKER_SELECT_LANE_MAP]
+::: AFC_spool.AFCSpool.cmd_AFC_SNAPMAKER_SELECT_LANE_MAP
+    options:
+      docstring_style: numpy
+      heading_level: 3
+
+-----
+[AFC_SNAPMAKER_SWITCH_TO_MULTIPLE_MAPPING]
+::: AFC_spool.AFCSpool.cmd_AFC_SNAPMAKER_SWITCH_TO_MULTIPLE_MAPPING
+    options:
+      docstring_style: numpy
+      heading_level: 3

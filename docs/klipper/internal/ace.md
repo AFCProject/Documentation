@@ -50,8 +50,9 @@ way on both units.
     options:
       docstring_style: numpy
       heading_level: 4
+
 -----
-!!! note
+!!! warning
     The commands below are documented for reference only. Calibration for ACE units should be
     run through the normal [AFC_CALIBRATION](calibration.md#AFC_functions.afcFunction.cmd_AFC_CALIBRATION)
     prompt/macro, not by calling these directly.
