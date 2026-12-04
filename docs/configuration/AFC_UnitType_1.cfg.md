@@ -1833,3 +1833,14 @@ extruder: extruder
 unit: CFS_2:1
 # ... lane6-lane8 with unit: CFS_2:2 to CFS_2:4
 ```
+
+## [temperature_sensor sensor_name] Section (Creality CFS)
+
+Shows a CFS box's temperature and humidity.
+
+``` cfg
+[temperature_sensor CFS_1]
+sensor_type: aht2x
+afc_type: CFS
+cfs_unit: CFS_1   #    The [AFC_CFS] unit to read.
+```
