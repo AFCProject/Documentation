@@ -519,7 +519,7 @@ variable_purge_start              : 0.6
 variable_part_cooling_fan         : True      
 variable_part_cooling_fan_speed   : 1.0     
 variable_purge_cool_time          : 2
-# variable_part_cooling_only_cool_poop : False
+variable_part_cooling_only_cool_poop : False
 variable_purge_length             : 72.111
 variable_purge_length_minimum     : 60.999
 variable_purge_length_modifier    : 1
