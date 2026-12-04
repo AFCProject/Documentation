@@ -25,6 +25,7 @@ nav:
           - QR Scanner Support: features/qrscanner.md
           - Direct Drive: features/direct-drive.md
           - Lane Mapping: features/lane-mapping.md
+          - Exposing Lane Data: features/lane-data.md
       - GUI Support: gui.md
       - Installation:
           - Getting Started: installation/getting-started.md
