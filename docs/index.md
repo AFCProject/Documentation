@@ -3,9 +3,10 @@ a seamless integration with Klipper, allowing for advanced control and monitorin
 using multiple filaments. This documentation will guide you through the installation, configuration, and usage of
 the AFC-Klipper-Add-On, ensuring you can make the most of its features.
 
-This documentation is intended for users who are familiar with Klipper and have a basic understanding of 3D printing 
-and the Klipper ecosystem. If you're new to Klipper or 3D printing, we recommend starting with the Klipper documentation and familiarizing yourself
-with the basics before diving into the AFC-Klipper-Add-On.
+This documentation is written to work for beginners and experienced users alike, though its style borrows a lot from
+how Klipper documents itself, so some familiarity with Klipper and 3D printing will make things click faster. If
+you're brand new to Klipper, it doesn't hurt to skim the [Klipper documentation](https://www.klipper3d.org/) first,
+but don't feel like you need to be an expert before diving into the AFC-Klipper-Add-On.
 
 The latest release of our software along with all release notes / CHANGELOG can be found:
 
