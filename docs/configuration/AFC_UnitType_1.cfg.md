@@ -706,9 +706,56 @@ long_press_duration:
 #    The duration in seconds that the button must be pressed to
 #    trigger a long press event. This is used to differentiate between
 #    a short press and a long press. 
+short_press_gcode:
+#    Default: <none>
+#    Optional gcode template run on a short press instead of the built-in
+#    load/unload/eject behavior. Leave unset to keep the default behavior.
+long_press_gcode:
+#    Default: <none>
+#    Optional gcode template run on a long press instead of the built-in
+#    load/unload/eject behavior. Leave unset to keep the default behavior.
 ```
 
-More information on the configuration for this is available [here](../features.md).
+### ADC buttons (resistor ladder)
+
+Instead of one MCU pin per button, multiple buttons can share a single ADC-capable pin wired as a resistor
+ladder, each button adding its own resistor so every button (and combination of buttons, if wired that way)
+produces a different voltage on the shared pin. Setting `analog_range` on a `[AFC_button lane_name]` section
+switches that button into ADC mode; options below only apply to ADC buttons.
+
+``` cfg
+[AFC_button lane1]
+pin: Turtle_1:ADC_PIN
+analog_range: 1000, 1400
+#    This parameter must be provided to use ADC mode. Comma-separated
+#    min,max resistance (ohms) this button's own press should fall
+#    within. Found automatically by running BUTTON_CALIBRATION, see
+#    [Button Calibration](../features/buttons.md#adc-button-calibration)
+#    below; you normally don't need to set this by hand.
+analog_pullup_resistor: 4700
+#    Default: 4700
+#    Pullup resistor (ohms) used on the shared ADC pin's resistor ladder.
+calibration_range: 250
+#    Default: 250
+#    Half-width (ohms) added/subtracted from a calibrated press reading
+#    to build analog_range's min/max. Raise this if a resistor ladder's
+#    adjacent buttons sit closer together than the default allows.
+calibration_press_delta: 1000
+#    Default: 1000
+#    Minimum distance (ohms) a reading must move from this button's
+#    released baseline to count as "pressed" during calibration.
+calibration_sample_count: 5
+#    Default: 5
+#    Consecutive ADC poll readings averaged together for every
+#    calibration measurement, instead of trusting a single noisy sample.
+adc_saturation_ratio: 0.98
+#    Default: 0.98
+#    Raw ADC ratio (0-1) at/above which a reading counts as maxed
+#    out/saturated (e.g. an open circuit) rather than a real press
+#    resistance.
+```
+
+More information on the configuration for this is available [here](../features/buttons.md).
 
 ## [AFC_BoxTurtle unit_name] Section
 
