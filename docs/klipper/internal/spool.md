@@ -39,6 +39,13 @@ using a spool tracking system such as [Spoolman](https://github.com/Donkie/Spool
       heading_level: 3
 
 -----
+[SET_FILAMENT_INFO]
+::: AFC_spool.AFCSpool.cmd_SET_FILAMENT_INFO
+    options:
+      docstring_style: numpy
+      heading_level: 3
+
+-----
 [SET_SPOOL_ID]
 ::: AFC_spool.AFCSpool.cmd_SET_SPOOL_ID
     options:
@@ -53,8 +60,8 @@ using a spool tracking system such as [Spoolman](https://github.com/Donkie/Spool
       heading_level: 3
 
 -----
-[RESET_AFC_MAPPING]
-::: AFC_spool.AFCSpool.cmd_RESET_AFC_MAPPING
+[AFC_RESET_MAPPING]
+::: AFC_spool.AFCSpool.cmd_AFC_RESET_MAPPING
     options:
       docstring_style: numpy
       heading_level: 3
@@ -62,6 +69,54 @@ using a spool tracking system such as [Spoolman](https://github.com/Donkie/Spool
 -----
 [SET_NEXT_SPOOL_ID]
 ::: AFC_spool.AFCSpool.cmd_SET_NEXT_SPOOL_ID
+    options:
+      docstring_style: numpy
+      heading_level: 3
+
+-----
+[AFC_ADD_MAPPING]
+::: AFC_spool.AFCSpool.cmd_AFC_ADD_MAPPING
+    options:
+      docstring_style: numpy
+      heading_level: 3
+
+-----
+[AFC_REMOVE_MAPPING]
+::: AFC_spool.AFCSpool.cmd_AFC_REMOVE_MAPPING
+    options:
+      docstring_style: numpy
+      heading_level: 3
+
+-----
+[AFC_ENABLE_MULTIPLE_MAPPING]
+::: AFC_spool.AFCSpool.cmd_AFC_ENABLE_MULTIPLE_MAPPING
+    options:
+      docstring_style: numpy
+      heading_level: 3
+
+-----
+[AFC_SWAP_MAPPING]
+::: AFC_spool.AFCSpool.cmd_AFC_SWAP_MAPPING
+    options:
+      docstring_style: numpy
+      heading_level: 3
+
+-----
+!!! warning
+    The commands below are documented for reference only. They're the button targets behind the
+    Snapmaker U1 lane-mapping prompt (see [Printing with more than 4 colors](../../toolchanger/snapmaker.md#printing-with-more-than-4-colors))
+    and should not be called directly.
+
+-----
+[AFC_SNAPMAKER_SELECT_LANE_MAP]
+::: AFC_spool.AFCSpool.cmd_AFC_SNAPMAKER_SELECT_LANE_MAP
+    options:
+      docstring_style: numpy
+      heading_level: 3
+
+-----
+[AFC_SNAPMAKER_SWITCH_TO_MULTIPLE_MAPPING]
+::: AFC_spool.AFCSpool.cmd_AFC_SNAPMAKER_SWITCH_TO_MULTIPLE_MAPPING
     options:
       docstring_style: numpy
       heading_level: 3

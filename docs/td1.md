@@ -4,7 +4,7 @@ connected inline with your PTFE tubes to capture data from all lanes, or multipl
 from specific units. AFC can also be set up to capture TD-1 data once filament is inserted into a lane and/or during 
 startup PREP routine. Once this data is captured it will be sent to the Moonraker database to allow third-parties 
 (like OrcaSlicer once support is added) to read what color, TD, mapping, material filament, etc. is in each lane, 
-learn more about this feature [here](features.md#exposing-lane-data-for-third-parties).
+learn more about this feature [here](features/lane-data.md).
 
 !!! note
 
@@ -17,7 +17,7 @@ learn more about this feature [here](features.md#exposing-lane-data-for-third-pa
   to check `Optical Button` in Hueforge under TD-1 -> TD-1 Settings.
 
 <p align="center">
-  <img src="assets/images/td1_optical_setting.png" alt="td1_optical_setting" />
+  <img src="assets/images/td1_optical_setting.webp" alt="td1_optical_setting" />
 </p>
 ## PTFE Case
 - TD-1 PTFE case so that PTFE tubes can be connected to either side : [makerworld link](https://makerworld.com/en/models/1414761-td-1-ptfe-case#profileId-1469128)

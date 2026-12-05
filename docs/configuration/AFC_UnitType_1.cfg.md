@@ -91,7 +91,8 @@ gear_ratio:
 map:
 #    Default: None
 #    Used for custom mapping toolchange macros. This can be set to anything
-#    but a normal toolchange macro is normally T(n).
+#    but a normal toolchange macro is normally T(n). This variable also allows
+#    a comma separated list to be passed in.
 dist_hub: 60
 #    Default: 60
 #    Bowden distance between Box Turtle extruder and hub.
@@ -129,32 +130,46 @@ load: ^!Turtle_1:EXT1
 #    extruder body located AFTER the extruder motor.
 led_fault: 1,0,0,0
 #    Default: 1,0,0,0
-#    LED color to set when faults occur in lane.
+#    LED color used when AFC flags a fault on the lane (jam, sensor
+#    mismatch, failed load/unload, etc) and the lane needs attention.
 #    (R,G,B,W) 0 = off, 1 = full brightness. Setting value here 
 #    overrides values set in unit(AFC_BoxTurtle/NightOwl/etc) section.
 led_ready: 0,0.8,0,0
 #    Default: 0,0.8,0,0
-#    LED color to set when lane is ready.
+#    LED color used once filament is staged and confirmed ready behind
+#    the hub. Also used for the lane's own LED after a tool unload,
+#    since filament stays staged at the hub (see led_tool_unloaded
+#    below for the separate toolhead LED color used at that point).
+#    Overridden by the filament's color when led_use_filament_color is
+#    enabled below.
 #    (R,G,B,W) 0 = off, 1 = full brightness. Setting value here 
 #    overrides values set in unit(AFC_BoxTurtle/NightOwl/etc) section.
 led_not_ready: 1,0,0,0
 #    Default: 1,0,0,0
-#    LED color to set when lane is not ready.
+#    LED color used when the lane is empty, with no spool prepped
+#    (prep and load sensors both false). Also reused when a lane is
+#    unloaded back out of the hub but a spool is still prepped in the
+#    lane (prep sensor still true).
 #    (R,G,B,W) 0 = off, 1 = full brightness. Setting value here 
 #    overrides values set in unit(AFC_BoxTurtle/NightOwl/etc) section.
 led_loading:
-#    Default: <none>
-#    LED color to set when lane is loading.
+#    Default: 1,1,1,0
+#    LED color used while filament is actively feeding into the lane,
+#    either loading to the toolhead or loading a spool into the lane
+#    itself.
 #    (R,G,B,W) 0 = off, 1 = full brightness. Setting value here 
 #    overrides values set in unit(AFC_BoxTurtle/NightOwl/etc) section.
 led_unloading: 1,1,1,0
 #    Default: 1,1,1,0
-#    LED color to set when lane is unloading.
+#    LED color used while filament is backing out of the lane, either
+#    unloading from the toolhead or ejecting the lane.
 #    (R,G,B,W) 0 = off, 1 = full brightness. Setting value here 
 #    overrides values set in unit(AFC_BoxTurtle/NightOwl/etc) section.
 led_tool_loaded: 0,0,1,0
 #    Default: 0,0,1,0
-#    LED color to set when lane is loaded in toolhead.
+#    LED color used on the lane's LED (and its toolhead status LED, if
+#    `status_led_idx` is set on the extruder) while this lane is the
+#    active/loaded tool. Not affected by led_use_filament_color.
 #    (R,G,B,W) 0 = off, 1 = full brightness. Setting value here 
 #    overrides values set in unit(AFC_BoxTurtle/NightOwl/etc) section.
 led_spool_index:
@@ -168,14 +183,21 @@ led_spool_index:
 #    eg. AFC_Indicator_4:1,2,3,4, 6-9, 11-14, 16-18
 led_tool_loaded_idle: 0.4,0.4,0,0
 #    Default: 0.4,0.4,0,0
-#    LED color used when this lane is loaded into the toolhead and idle.
+#    LED color used on the lane's LED and its toolhead status LED
+#    (`status_led_idx`) when this lane's tool is loaded but idle/parked,
+#    e.g. waiting between tool changes on a toolchanger. Overridden by
+#    the filament's color when led_use_filament_color is enabled below.
 #    Format: (R,G,B,W) where 0 = off and 1 = full brightness.
 #
 #    Setting value here overrides values set in unit(AFC_BoxTurtle/NightOwl/etc) 
 #    section.
 led_tool_unloaded: 1,0,0,0
 #    Default: 1,0,0,0
-#    LED color used when this lane is not loaded in the toolhead.
+#    Toolhead status LED color (`status_led_idx` on the extruder) shown
+#    when this lane's tool has just been unloaded from the toolhead.
+#    This does not affect the lane's own LED, which instead reverts to
+#    led_ready (or the filament color, if led_use_filament_color is
+#    enabled).
 #    Format: (R,G,B,W) where 0 = off and 1 = full brightness.
 #
 #    Setting value here overrides values set in unit(AFC_BoxTurtle/NightOwl/etc) 
@@ -185,9 +207,12 @@ led_spool_illuminate: 1,1,1,0
 #    Loading color to illuminate spool, currently only for QuattroBox units.
 led_use_filament_color: False
 #    Default: False
-#    When True, lane LED colors will use the filament color from the spool color
-#    field (set manually or synced from Spoolman) instead of the configured LED 
-#    state colors.
+#    When True, the lane's LED (and, where noted above, the toolhead
+#    status LED) uses the filament color from the spool color field (set
+#    manually or synced from Spoolman) instead of the configured
+#    led_ready/led_tool_loaded_idle colors. Other states (fault, loading,
+#    unloading, not ready, tool loaded) always use their configured
+#    color regardless of this setting.
 #
 #    Setting value here overrides values set in unit(AFC_BoxTurtle/NightOwl/etc) 
 #    section.
@@ -437,10 +462,11 @@ calibrated_lane: False
 #    distance when inserting filament for the first time.
 selector_cal_distance: 0.0
 #    Default: 0.0
-#    Currently used only by AFC_vivid units, this value is the amount to move in mm once
-#    selector is homed to specified lane. AFC will then move the selector by this amount
-#    after the home to sensor has finished. By modifying this value, this could allow
-#    the selector to have a better grip on the filament.
+#    Currently used only by AFC_vivid, AFC_HTLF and AFC_Claymore units, this value is
+#    the amount to move in mm once selector is homed to specified lane. AFC will then
+#    move the selector by this amount after the home to sensor has finished.
+#    By modifying this value, this could allow the selector to have a better grip
+#    on the filament.
 custom_load_cmd:
 #    Default: None
 #    Custom G-code macro to run instead of AFC's built-in load sequence
@@ -680,9 +706,56 @@ long_press_duration:
 #    The duration in seconds that the button must be pressed to
 #    trigger a long press event. This is used to differentiate between
 #    a short press and a long press. 
+short_press_gcode:
+#    Default: <none>
+#    Optional gcode template run on a short press instead of the built-in
+#    load/unload/eject behavior. Leave unset to keep the default behavior.
+long_press_gcode:
+#    Default: <none>
+#    Optional gcode template run on a long press instead of the built-in
+#    load/unload/eject behavior. Leave unset to keep the default behavior.
 ```
 
-More information on the configuration for this is available [here](../features.md).
+### ADC buttons (resistor ladder)
+
+Instead of one MCU pin per button, multiple buttons can share a single ADC-capable pin wired as a resistor
+ladder, each button adding its own resistor so every button (and combination of buttons, if wired that way)
+produces a different voltage on the shared pin. Setting `analog_range` on a `[AFC_button lane_name]` section
+switches that button into ADC mode; options below only apply to ADC buttons.
+
+``` cfg
+[AFC_button lane1]
+pin: Turtle_1:ADC_PIN
+analog_range: 1000, 1400
+#    This parameter must be provided to use ADC mode. Comma-separated
+#    min,max resistance (ohms) this button's own press should fall
+#    within. Found automatically by running BUTTON_CALIBRATION, see
+#    [Button Calibration](../features/buttons.md#adc-button-calibration)
+#    below; you normally don't need to set this by hand.
+analog_pullup_resistor: 4700
+#    Default: 4700
+#    Pullup resistor (ohms) used on the shared ADC pin's resistor ladder.
+calibration_range: 250
+#    Default: 250
+#    Half-width (ohms) added/subtracted from a calibrated press reading
+#    to build analog_range's min/max. Raise this if a resistor ladder's
+#    adjacent buttons sit closer together than the default allows.
+calibration_press_delta: 1000
+#    Default: 1000
+#    Minimum distance (ohms) a reading must move from this button's
+#    released baseline to count as "pressed" during calibration.
+calibration_sample_count: 5
+#    Default: 5
+#    Consecutive ADC poll readings averaged together for every
+#    calibration measurement, instead of trusting a single noisy sample.
+adc_saturation_ratio: 0.98
+#    Default: 0.98
+#    Raw ADC ratio (0-1) at/above which a reading counts as maxed
+#    out/saturated (e.g. an open circuit) rather than a real press
+#    resistance.
+```
+
+More information on the configuration for this is available [here](../features/buttons.md).
 
 ## [AFC_BoxTurtle unit_name] Section
 
@@ -769,51 +842,71 @@ espool_rot_dist: 132.9
 #    [AFC_stepper/AFC_lane] sections.
 led_fault: 1,0,0,0
 #    Default: 1,0,0,0
-#    LED color to set when faults occur in lane        
+#    LED color used when AFC flags a fault on the lane (jam, sensor
+#    mismatch, failed load/unload, etc) and the lane needs attention.
 #    (R,G,B,W) 0 = off, 1 = full brightness. Setting value here 
 #    overrides values set in AFC.cfg file.
 led_ready: 1,1,0,0
 #    Default: 1,1,0,0
-#    LED color to set when lane is ready
+#    LED color used once filament is staged and ready behind the hub.
+#    Also used for the lane's own LED after a tool unload; see
+#    led_tool_unloaded below for the separate toolhead LED color used
+#    at that point. Overridden by the filament's color when
+#    led_use_filament_color is enabled below.
 #    (R,G,B,W) 0 = off, 1 = full brightness. Setting value here
 #    overrides values set in AFC.cfg file.
 led_not_ready: 1,1,0,0
 #    Default: 1,1,0,0
-#    LED color to set when lane is not ready
+#    LED color used when the lane is empty (no spool prepped). Also
+#    reused when a lane is unloaded back out of the hub but a spool is
+#    still prepped in the lane.
 #    (R,G,B,W) 0 = off, 1 = full brightness. Setting value here
 #    overrides values set in AFC.cfg file.
 led_loading: 1,0,0,0
 #    Default: 1,0,0,0
-#    LED color to set when lane is loading
+#    LED color used while filament is actively feeding into the lane,
+#    either loading to the toolhead or loading a spool into the lane.
 #    (R,G,B,W) 0 = off, 1 = full brightness. Setting value here
 #    overrides values set in AFC.cfg file.
 led_unloading: 1,1,.5,0
 #    Default: 1,1,.5,0
-#    LED color to set when lane is unloading
+#    LED color used while filament is backing out of the lane, either
+#    unloading from the toolhead or ejecting the lane.
 #    (R,G,B,W) 0 = off, 1 = full brightness. Setting value here
 #    overrides values set in AFC.cfg file.
 led_tool_loaded: 1,1,0,0
 #    Default: 1,1,0,0
-#    LED color to set when lane is loaded in toolhead
+#    LED color used on the lane's LED (and its toolhead status LED, if
+#    `status_led_idx` is set on the extruder) while this lane is the
+#    active/loaded tool. Not affected by led_use_filament_color.
 #    (R,G,B,W) 0 = off, 1 = full brightness. Setting value here
 #    overrides values set in AFC.cfg file.
 led_tool_loaded_idle: 0.4,0.4,0,0
 #    Default: 0.4,0.4,0,0
-#    LED color used when a lane is loaded into the toolhead and idle.
+#    LED color used on the lane's LED and its toolhead status LED
+#    when this lane's tool is loaded but idle/parked, e.g. waiting
+#    between tool changes on a toolchanger. Overridden by the
+#    filament's color when led_use_filament_color is enabled below.
 #    Format: (R,G,B,W) where 0 = off and 1 = full brightness.
 #
 #    Setting value here overrides values set in AFC.cfg file.
 led_tool_unloaded: 1,0,0,0
 #    Default: 1,0,0,0
-#    LED color used when a lane is not loaded in the toolhead.
+#    Toolhead status LED color (`status_led_idx` on the extruder)
+#    shown when this lane's tool has just been unloaded. Does not
+#    affect the lane's own LED, which instead reverts to led_ready
+#    (or the filament color, if led_use_filament_color is enabled).
 #    Format: (R,G,B,W) where 0 = off and 1 = full brightness.
 #
 #    Setting value here overrides values set in AFC.cfg file.
 led_use_filament_color: False
 #    Default: False
-#    When True, lane LED colors will use the filament color from the spool color
-#    field (set manually or synced from Spoolman) instead of the configured LED 
-#    state colors.
+#    When True, the lane's LED (and, where noted above, the toolhead
+#    status LED) uses the filament color from the spool color field
+#    (set manually or synced from Spoolman) instead of the configured
+#    led_ready/led_tool_loaded_idle colors. Other states (fault,
+#    loading, unloading, not ready, tool loaded) always use their
+#    configured color regardless of this setting.
 #
 #    Setting value here overrides values set in AFC.cfg file.
 long_moves_speed: 100
@@ -1276,13 +1369,15 @@ maximum_servo_angle: 180
 ## [temperature_oams] / [temperature_sensor sensor_name] Section (OpenAMS)
 
 If your unit has an OpenAMS HDC1080-based temperature/humidity sensor installed, it can be defined using the
-`temperature_oams` module and sensor type. This sensor reports both temperature and humidity, and can optionally
-report itself to Mainsail/Fluidd as an `aht3x` sensor for GUI compatibility.
+shared `aht2x` sensor type AFC registers for its temperature sensors. This sensor reports both temperature and
+humidity, and registers itself to Mainsail/Fluidd as an `aht10` object so they display it as a supported sensor
+type.
 
 !!! note
 
-    Both sections shown below are required. The empty `[temperature_oams]` section loads the module, while the
-    `[temperature_sensor <sensor_name>]` section with `sensor_type: temperature_oams` defines the actual sensor.
+    Both sections shown below are required. The empty `[temperature_oams]` section loads the module backing this
+    sensor, while the `[temperature_sensor <sensor_name>]` section with `sensor_type: aht2x` defines the actual
+    sensor.
 
 ``` cfg
 [temperature_oams]
@@ -1290,8 +1385,15 @@ report itself to Mainsail/Fluidd as an `aht3x` sensor for GUI compatibility.
 #    temperature_oams module.
 
 [temperature_sensor sensor_name]
-sensor_type: temperature_oams
-#    This parameter must be provided and set to `temperature_oams`.
+sensor_type: aht2x
+#    This parameter must be provided and set to `aht2x`. `temperature_oams`
+#    also works directly in place of `aht2x` if you don't need the shared
+#    alias.
+afc_type: OpenAMS
+#    Default: auto-detected
+#    Tells AFC which backing sensor class `sensor_type: aht2x` resolves to.
+#    Only needed if AFC can't auto-detect it from `i2c_mcu`/`i2c_bus` being
+#    present below.
 i2c_mcu: mcu_name
 #    Default: mcu
 #    Name of the MCU that the sensor's I2C bus is connected to.
@@ -1352,8 +1454,501 @@ heater_enabled: False
 #    drive off condensation in humid environments.
 simulate_supported_sensor_mainsail: True
 #    Default: True
-#    If True, the sensor also registers itself as an `aht3x` printer
+#    If True, the sensor also registers itself as an `aht10` printer
 #    object so that Mainsail/Fluidd, which do not natively recognize
 #    `temperature_oams`, will display it in the GUI as a supported
 #    sensor type.
+```
+
+## [AFC_ACE unit_name] Section
+
+The following options are available in the `[AFC_ACE unit_name]` section of the `AFC_UnitType_1.cfg` file. These
+options control the configuration of the AFC system when interfacing with an Anycubic ACE Pro (first generation,
+"V1") unit. The ACE is not an MCU; Klipper talks to its firmware over the ACE's own USB serial port and the ACE
+moves filament itself, so there are no pins or steppers in this section. Its lanes are plain `[AFC_lane]` sections.
+
+Like other units, `[AFC_ACE]` also accepts the common unit-level options documented in the
+[AFC_BoxTurtle](#afc_boxturtle-unit_name-section) section above (`hub`, `extruder`, `buffer`, etc.); only options
+specific to `AFC_ACE` are listed below.
+
+``` cfg
+[AFC_ACE Ace_1]
+serial_port: auto
+#    Default: <none>
+#    Serial port the ACE is connected on. Set to `auto` to have AFC find the
+#    ACE automatically by the id its firmware reports (see `ace_index`
+#    below), which keeps working when the ACE renumbers its own `ttyACM`
+#    port. Otherwise set this to a fixed port, e.g. a `/dev/serial/by-id/...`
+#    path (a single ACE) or a `/dev/serial/by-path/...` path (chained ACEs,
+#    which all share the same by-id name).
+ace_index: 1
+#    Default: 1   Minimum: 1
+#    Which ACE in cable order this section is (the firmware's get_info id,
+#    1 = first ACE in the chain). Only used when `serial_port: auto`;
+#    harmless otherwise.
+mode: combined
+#    Default: combined
+#    Valid values: combined, direct
+#
+#    combined - All four lanes feed ONE toolhead through one shared hub.
+#    direct   - Each lane feeds its OWN extruder, e.g. one lane per tool on
+#               a toolchanger. Each lane then sets its own `hub` and
+#               `extruder` (see the hub and lane sections).
+max_feed_speed: 100.0
+#    Default: 100.0   Minimum: 1.0
+#    Ceiling in mm/s for `feed_speed` and `retract_speed`. Stock ACE
+#    firmware rejects speeds above 100; raise this only on a unit flashed
+#    with the AFC speed-patched firmware.
+feed_speed: 100.0
+#    Default: 100.0
+#    Speed in mm/s to feed filament. Capped at `max_feed_speed`.
+retract_speed: 100.0
+#    Default: 100.0
+#    Speed in mm/s to retract filament. Capped at `max_feed_speed`.
+reactive_feed_threshold: 5.0
+#    Default: 5.0   Minimum: 0.5
+#    During tip forming/toolhead cutting on an unload, mm the toolhead
+#    extruder must push filament back out before the ACE pulses a feed to
+#    keep up, so filament isn't stretched or broken against a stopped unit.
+reactive_unwind_threshold: 5.0
+#    Default: 5.0   Minimum: 0.5
+#    Same as `reactive_feed_threshold`, but for how far the extruder must
+#    pull filament in before the ACE pulses an unwind to keep up.
+reactive_unwind_poll_interval: 0.05
+#    Default: 0.05   Minimum: 0.01
+#    Seconds between checks of the toolhead extruder position while the
+#    reactive feed/unwind assist is active.
+prep_ready_timeout: 90.0
+#    Default: 90.0   Minimum: 1.0
+#    Maximum seconds to wait for the unit's own load-to-toolhead-and-back
+#    cycle to finish. Scales with PTFE/hub distance.
+feed_departure_timeout: 3.0
+#    Default: 3.0   Minimum: 0.5
+#    How long to wait for a feed/unwind move to start moving before
+#    treating it as a no-start. Slower units or long PTFE runs want a
+#    longer window.
+load_retry_pulse: 100.0
+#    Default: 100.0   Minimum: 1.0
+#    Post-feed recovery pulse length in mm, used to nudge filament onto the
+#    toolhead sensor if the main feed under-shot it.
+load_retry_timeout: 10.0
+#    Default: 10.0   Minimum: 1.0
+#    Maximum seconds to spend on the `load_retry_pulse` recovery nudge.
+load_approach_length: 30.0
+#    Default: 30.0   Minimum: 0.0
+#    Final approach distance in mm run at `load_approach_speed` and stopped
+#    on the toolhead sensor, so rollers don't slip and grind a divot. Set
+#    to 0 to feed the whole way at `feed_speed` instead.
+load_approach_speed: 50.0
+#    Default: 50.0   Minimum: 1.0
+#    Speed in mm/s used for the final `load_approach_length` approach move.
+load_gear_push: 20.0
+#    Default: 20.0   Minimum: 0.0
+#    When a toolhead sensor sits above the extruder gears (`tool_stn` > 0),
+#    mm the unit keeps feeding past the sensor alongside the extruder move
+#    so the filament tip reaches the gears instead of the extruder turning
+#    on nothing. Capped at `tool_stn`.
+eject_buffer: 475.0
+#    Default: 475.0   Minimum: 0.0
+#    Extra distance in mm (beyond `dist_hub`) to retract when ejecting a
+#    hub-staged lane, so filament clears the hub and pulls fully back into
+#    the unit.
+max_dryer_temperature: 55.0
+#    Default: 55.0   Minimum: 0.0
+#    Maximum temperature in Celsius `AFC_ACE_DRY` is allowed to heat to.
+#    Set to 0 to hide this unit's dryer from the `afc_dryer` panel.
+dry_rotate_length: 150.0
+#    Default: 150.0   Minimum: 10.0   Maximum: 1000.0
+#    With `AFC_ACE_DRY ROTATE=1`, mm of slow rollback per turn used to spin
+#    an empty lane's spool (without feeding filament) every
+#    `dry_rotate_interval` seconds while drying.
+dry_rotate_speed: 15.0
+#    Default: 15.0   Minimum: 5.0   Maximum: 50.0
+#    Speed in mm/s used for the `dry_rotate_length` rollback move.
+dry_rotate_interval: 300.0
+#    Default: 300.0   Minimum: 30.0
+#    Seconds between `dry_rotate_length` rollback moves while drying with
+#    `ROTATE=1`.
+load_to_hub: True
+#    Default: True
+#    When set (True/False), overrides every lane's own `load_to_hub` value
+#    for this unit. Leave unset to let each lane control this individually.
+use_feed_assist: True
+#    Default: True
+#    Whether feed assist is enabled by default for this unit's lanes.
+assist_watchdog: True
+#    Default: True
+#    When True, AFC checks on every idle heartbeat that the lane on the
+#    active tool actually has its feed assist running, in case a pickup or
+#    tool-change event didn't enable it.
+stuck_spool_detection: False
+#    Default: False
+#    When True, AFC pauses the print if the firmware's continuous feed-assist
+#    run time passes `stuck_time` while printing, which usually means the
+#    spool is tangled or snagged. Toggle live with
+#    `AFC_ACE_STUCK_SPOOL_DETECTION`.
+stuck_time: 4.0
+#    Default: 4.0   Minimum: 2.0
+#    Seconds of continuous feed assist with no break before
+#    `stuck_spool_detection` pauses the print.
+calibration_step: 50.0
+#    Default: 50.0
+#    Step size in mm used by `AFC_ACE_CALIBRATE`/`AFC_ACE_CALIBRATE_HUB`
+#    while probing for the toolhead/hub sensor.
+baud_rate: 115200
+#    Default: 115200
+#    Serial baud rate used to talk to the ACE.
+```
+
+## [AFC_ACE2 unit_name] Section
+
+The following options are available in the `[AFC_ACE2 unit_name]` section of the `AFC_UnitType_1.cfg` file. These
+options control the configuration of the AFC system when interfacing with an Anycubic ACE 2 Pro unit. Like the
+ACE Pro, the ACE 2 is not an MCU, has no pins or steppers in this section, and uses plain `[AFC_lane]` sections.
+
+`AFC_ACE2` inherits all configuration options from the [AFC_ACE](#afc_ace-unit_name-section) section above; only
+options that are new, or whose default differs, for the ACE 2 Pro are listed below.
+
+``` cfg
+[AFC_ACE2 Ace2_1]
+ace_uid:
+#    Default: <none>
+#    Optional per-box STM32 UID, as `uid1,uid2,uid3` (copied from the
+#    "ACE2 autodetect: <port> -> uid (...)" line in AFC_ACE_serial.log,
+#    without the parentheses). Only used with `serial_port: auto`; ties
+#    this section to one specific box regardless of which USB port it is
+#    on. When omitted, `ace_index` instead picks the unit by USB-topology
+#    (cable) order.
+baud_rate: 230400
+#    Default: 230400
+#    Serial baud rate used to talk to the ACE 2 Pro.
+max_dryer_temperature: 70.0
+#    Default: 70.0   Minimum: 0.0
+#    Maximum temperature in Celsius `AFC_ACE_DRY` is allowed to heat to.
+feed_check_length: 200
+#    Default: 200   Minimum: 3   Maximum: 254
+#    Encoder feed-check target in mm (ACE 2's `SET_FEED_CHECK`). At
+#    `feed_error_length` mm fed, the encoder must read at least this many mm,
+#    otherwise the feed is flagged as slipping. Must stay below
+#    `feed_error_length * 1.2342` (the encoder's maximum possible reading),
+#    or every feed will fail the check. Lower this to widen the slip
+#    tolerance; 3 effectively disables the check.
+feed_error_length: 185
+#    Default: 185   Minimum: 3   Maximum: 254
+#    Commanded feed length in mm used by the `feed_check_length` slip check.
+stuck_spool_detection: True
+#    Default: True
+#    When True, AFC pauses the print when the ACE 2's encoder reports that
+#    the active lane's spool is not turning with the motor (stuck, tangled,
+#    slipping, or a motor fault). Toggle live with
+#    `AFC_ACE_STUCK_SPOOL_DETECTION`.
+skip_factory_autostage: True
+#    Default: True
+#    When True, turns off the unit's own (slower) factory insert/identify
+#    cycle on every slot; AFC instead stages a fresh insert itself,
+#    `stage_initial_dist` mm into the unit plus `dist_hub`.
+stage_initial_dist: 330.0
+#    Default: 330.0   Minimum: 0.0
+#    Distance in mm AFC feeds into the unit (plus `dist_hub`) to stage a
+#    fresh insert when `skip_factory_autostage` is enabled. Ignored (treated
+#    as 0) when `skip_factory_autostage` is False.
+eject_buffer: 475.0
+#    Default: 475.0   Minimum: 0.0
+#    Extra distance in mm (beyond `dist_hub`) to retract when ejecting a
+#    hub-staged lane.
+```
+
+## [temperature_sensor sensor_name] Section (ACE)
+
+If you want the ACE's own temperature (and, on an ACE 2, humidity) shown on the Mainsail/Fluidd temperature
+card, add a `[temperature_sensor <sensor_name>]` section using the `temperature_ace` sensor type, or the shared
+`aht2x` alias.
+
+!!! note
+
+    Place this section after the unit's own `[AFC_ACE unit_name]`/`[AFC_ACE2 unit_name]` section, which
+    registers the sensor type; placed before it, Klipper stops with "Unknown temperature sensor".
+
+``` cfg
+[temperature_sensor sensor_name]
+sensor_type: temperature_ace
+#    This parameter must be provided, set to `temperature_ace` or `aht2x`.
+#    `aht2x` is required instead of `temperature_ace` for Fluidd to show
+#    humidity on an ACE 2.
+afc_type: ACE
+#    Default: auto-detected
+#    Tells AFC which backing sensor class `sensor_type: aht2x` resolves to.
+#    Only needed if AFC can't auto-detect it from `ace_unit` being present
+#    below. Use `ACE2` for an ACE 2 Pro unit; `ACE` and `ACE2` behave
+#    identically.
+ace_unit: Ace1
+#    Default: Ace1
+#    Name of the `[AFC_ACE unit_name]`/`[AFC_ACE2 unit_name]` section this
+#    sensor reads its cached temperature (and humidity, ACE 2 only) from.
+channel: default
+#    Default: default
+#    Valid values: default, box1, box2, ptc1, ptc2, env
+#    ACE 2 only. Which of the unit's thermal channels to report. `default`
+#    is the single box/env temperature (the only option on a V1 ACE Pro),
+#    while `box1`/`box2` (chamber), `ptc1`/`ptc2` (dryer heater), and `env`
+#    report the individual sensors an ACE 2 exposes via `GET_TEMP`. Add a
+#    separate `[temperature_sensor]` section per channel you want to watch.
+min_temp: 0
+#    This parameter must be provided. Minimum allowed temperature in
+#    degrees Celsius. A reading below this (while still above 0) triggers
+#    a printer shutdown.
+max_temp: 70
+#    This parameter must be provided. Maximum allowed temperature in
+#    degrees Celsius; readings above it trigger a printer shutdown. Keep
+#    this above `max_dryer_temperature`.
+simulate_supported_sensor_mainsail: True
+#    Default: True
+#    If True, the sensor also registers itself as an `aht10` printer
+#    object so that Mainsail/Fluidd, which do not natively recognize
+#    `temperature_ace`, will display it in the GUI as a supported sensor
+#    type, and Fluidd shows humidity (ACE 2 only) when paired with
+#    `sensor_type: aht2x`.
+```
+
+## [AFC_CFS unit_name] Section
+
+The following options are available in the `[AFC_CFS unit_name]` section of the `AFC_UnitType_1.cfg` file. These
+options control the configuration of the AFC system when interfacing with a Creality CFS box. The CFS is not an MCU;
+Klipper talks to the box's own firmware over RS-485 (tested through the CH340 USB adapter in the CFS kit's cable;
+other USB to RS-485 adapters should work but are untested) and the box moves filament itself, so there are no pins or
+steppers in this section. Its lanes are plain `[AFC_lane]` sections with `unit: <unit_name>:<1-4>` for slots A-D, left
+to right, and no `prep` or `load` pins; the box reports filament presence itself.
+
+Every box's tube goes to its own input on the CFS 4-in-1 buffer, which is AFC's hub for every box: each
+`[AFC_CFS]` section uses the same `hub`, with `[AFC_hub]` set to `switch_pin: virtual` and `afc_bowden_length: 0`.
+The box feeds until the toolhead sensor triggers, so there is no hub or bowden distance to calibrate; only
+`tool_stn` in `[AFC_extruder]` needs measuring.
+
+Like other units, `[AFC_CFS]` also accepts the common unit-level options documented in the
+[AFC_BoxTurtle](#afc_boxturtle-unit_name-section) section above (`hub`, `extruder`, etc.); only options specific to
+`AFC_CFS` are listed below.
+
+``` cfg
+[AFC_CFS CFS_1]
+serial: /dev/serial/by-id/usb-1a86_USB_Serial-if00-port0
+#    Default: <none>
+#    Serial port of the USB to RS-485 adapter (the CFS kit cable's CH340 is
+#    the tested one). Run `ls /dev/serial/by-id/` before and after plugging in
+#    the cable; the entry that appears is the cable (`usb-1a86_...` for the
+#    CFS kit cable). Every box on a chain uses the same `serial`.
+baud: 230400
+#    Default: 230400
+#    RS-485 speed. The box's firmware uses 230400; there is no need to change it.
+box_addr: 1
+#    Default: 1   Minimum: 1   Maximum: 4
+#    Address of this box on the chain. Each box on a chain needs its own.
+box_uid:
+#    Default: <none>
+#    The box's 12-byte ID, as 24 hex digits. `AFC_CFS_STATUS` shows it for a
+#    box that is already configured; a box that isn't in the config yet is
+#    named in a startup warning instead (see Additional Units). Required when two or more boxes share a chain; Klipper refuses the config
+#    otherwise. Without it the boxes would be addressed in the order they
+#    answer, which can change between power-ups and swap your lanes. A single
+#    box may leave it unset.
+cutter_sensor_pin:
+#    Default: <none>
+#    Your toolhead cutter's switch (the CFS toolhead kit has one), if it is
+#    wired to a Klipper pin. When set, a load refuses to start with the
+#    blade down and every cut is verified. Set it on one box only; the other
+#    boxes on the chain use it.
+cutter_require_trigger: True
+#    Default: True
+#    The cutter switch closes only near the end of the blade's travel. When
+#    True, a cut must make it fire: a cut where it never fires is retried,
+#    then the unload stops before retracting possibly uncut filament. When
+#    False, AFC only checks that the switch released after the cut.
+cutter_wait_time: 3.0
+#    Default: 3.0   Minimum: 0.1
+#    Seconds to wait for the cutter switch to release after a cut.
+load_attempts: 2
+#    Default: 2   Minimum: 1
+#    Tries per load before giving up and pausing.
+prime1_length: 10.0
+#    Default: 10.0
+#    Extruder push in mm while the box hands the filament over (before the
+#    box's stage 6).
+prime1_speed: 300.0
+#    Default: 300.0
+#    Speed of `prime1_length` in mm/min. Creality's firmware uses 35; the box
+#    shows the slot red from the moment the filament reaches the toolhead
+#    until this push ends, so at 35 it stays red for about 17 seconds.
+prime2_length: 5.0
+#    Default: 5.0
+#    Second extruder push in mm, before the box's stage 7.
+prime2_speed: 600.0
+#    Default: 600.0
+#    Speed of `prime2_length` in mm/min. Creality's firmware uses 10, which
+#    adds about 30 seconds to every load. If loads fail at the hand-off
+#    ("toolhead sensor cleared after the handoff"), set `prime1_speed: 35` and
+#    `prime2_speed: 10` to go back to Creality's speeds.
+stage5_timeout: 60.0
+#    Default: 60.0   Minimum: 5.0
+#    Maximum seconds for the box to feed from the spool to the toolhead sensor.
+stage5_stall_time: 8.0
+#    Default: 8.0   Minimum: 1.0
+#    Stop the feed early if the box's measuring wheel moves less than
+#    `stage5_stall_distance` mm in this many seconds.
+stage5_stall_distance: 2.0
+#    Default: 2.0   Minimum: 0.0
+#    Measuring-wheel travel in mm that counts as moving for `stage5_stall_time`.
+stage5_poll_interval: 0.4
+#    Default: 0.4   Minimum: 0.05
+#    Advanced, leave at the default. Seconds between status polls while the
+#    box feeds from the spool to the toolhead sensor.
+stage5_reply_timeout: 2.0
+#    Default: 2.0   Minimum: 0.2
+#    Advanced, leave at the default. Seconds to wait for the reply to each of
+#    those polls. The box answers in about 20 ms; a missed reply is skipped.
+stage_settle_time: 0.3
+#    Default: 0.3   Minimum: 0.0
+#    Advanced, leave at the default. Pause in seconds between the box's load
+#    stages.
+stage7_arg: 3
+#    Default: 3   Minimum: 0   Maximum: 255
+#    The argument AFC sends with the box's stage 7 load command. Leave it at 3
+#    unless loads log "stage 7 returned PARAMS_ERR"; then try 2.
+clear_mode_after_load: False
+#    Default: False
+#    For experiments only, leave False. After a load, sends the command that
+#    clears the error the box holds, which also takes the slot out of print
+#    mode, so the box stops feeding during the print.
+unload_retract_steps: 12:300
+#    Default: 12:300
+#    Extruder retract after the box starts pulling the filament back, as
+#    comma-separated `mm:mm/min` steps. Retract only far enough to clear the
+#    extruder gears: the cutter-to-gears distance plus about 2 mm (12 mm with
+#    the CFS toolhead kit). The box doesn't reel during this retract and its buffer only
+#    takes up slack toward the toolhead, so a longer retract makes the
+#    extruder gears click. If the toolhead sensor is still triggered after
+#    the reel-back, add a few mm.
+unload_tip_wiggle: False
+#    Default: False
+#    Run Creality's tip-forming wiggle before the retract. Not needed with a
+#    cutter.
+unload_timeout: 30.0
+#    Default: 30.0   Minimum: 1.0
+#    Seconds to wait for the toolhead sensor to clear after the reel-back.
+poll_interval: 1.0
+#    Default: 1.0   Minimum: 0.2
+#    Seconds between status polls of the box (filament presence, buffer).
+heartbeat_interval: 1.5
+#    Default: 1.5   Minimum: 0.5
+#    Seconds between keep-alive checks, like Creality's firmware. Without
+#    them the box shows its red "no printer" light.
+heartbeat_interval_printing: 10.0
+#    Default: 10.0   Minimum: 0.5
+#    The same while printing.
+request_timeout: 0.8
+#    Default: 0.8   Minimum: 0.05
+#    Seconds to wait for the reply to a quick command.
+stage_timeout: 30.0
+#    Default: 30.0   Minimum: 1.0
+#    Seconds to wait for a motor stage. The box answers when the motion ends;
+#    a reel-back takes about 12 seconds.
+checkin_timeout: 5.0
+#    Default: 5.0   Minimum: 0.2
+#    Seconds to wait for the box's check-ins during an unload.
+resync_timeout: 60.0
+#    Default: 60.0   Minimum: 1.0
+#    After a motor command times out, how long to wait for its late reply
+#    before sending anything else.
+offline_after_failures: 3
+#    Default: 3   Minimum: 1
+#    Missed replies in a row before the box is marked offline.
+reconnect_interval: 5.0
+#    Default: 5.0   Minimum: 0.5
+#    Seconds between reconnect attempts to an offline box.
+boot_wait: 20.0
+#    Default: 20.0   Minimum: 0.0
+#    Seconds PREP waits for a box that is still powering up.
+rfid_read: False
+#    Default: False
+#    Read a spool's Creality-format RFID tag once when it goes into a slot,
+#    and set the lane's color, material and weight with `SET_COLOR`,
+#    `SET_MATERIAL` and `SET_WEIGHT`, or its Spoolman spool with
+#    `SET_SPOOL_ID` if the tag carries a spool ID and AFC has Spoolman. A lane
+#    that already has a Spoolman spool is left alone. Nothing is read during
+#    a print or while a slot of the box is loaded to the toolhead. On a slot
+#    with no tag the box searches for up to about 90 seconds and the other
+#    boxes on the chain wait meanwhile, so leave this off if you mostly use
+#    untagged spools.
+rfid_insert_delay: 10.0
+#    Default: 10.0   Minimum: 0.0
+#    Seconds after a spool is detected before reading its tag, so the box
+#    finishes drawing it in.
+rfid_read_at_startup: False
+#    Default: False
+#    Also read every full slot once after Klipper starts, for spools swapped
+#    while the printer was off.
+rfid_startup_delay: 15.0
+#    Default: 15.0   Minimum: 0.0
+#    Seconds after Klipper starts before `rfid_read_at_startup` reads.
+rfid_spin: True
+#    Default: True
+#    Turn the slot while reading, like Creality's firmware, so the tag passes
+#    the reader.
+rfid_read_attempts: 3
+#    Default: 3   Minimum: 1
+#    Tries per tag read.
+rfid_retry_interval: 5.0
+#    Default: 5.0   Minimum: 0.0
+#    Seconds between tag read tries.
+rfid_busy_timeout: 150.0
+#    Default: 150.0   Minimum: 5.0
+#    Maximum seconds to wait for the box to finish a tag read.
+rfid_materials:
+#    Default: <none>
+#    Extra Creality material codes, as `<5 digits>=<MATERIAL>, ...`
+#    (e.g. `00003=PETG`). Known codes: `00001` Generic PLA, `00002` Generic
+#    PLA-Silk, `01001` Hyper PLA. The console names any other code a tag
+#    carries.
+trace_file:
+#    Default: <none>
+#    Record everything the unit sends to and gets from the box, with load and
+#    unload timings, to this file (JSON lines). Attach it when reporting a
+#    problem. Off unless set.
+trace_max_size: 5.0
+#    Default: 5.0   Minimum: 0.1
+#    Size in MB at which the trace file rotates.
+trace_backups: 1
+#    Default: 1   Minimum: 0   Maximum: 10
+#    Rotated trace files to keep.
+trace_polls: False
+#    Default: False
+#    Also record the idle status polls in the trace (a much bigger file).
+protocol_debug: False
+#    Default: False
+#    Log every frame sent to and received from the box to `AFC.log`.
+```
+
+For more boxes on the same chain, add one `[AFC_CFS]` section per box, all with the same `serial` and `hub`, each
+with its own `box_addr` and `box_uid`. Box 2's lanes are `lane5`-`lane8` with `unit: CFS_2:1` to `CFS_2:4`:
+
+``` cfg
+[AFC_CFS CFS_2]
+serial: /dev/serial/by-id/usb-1a86_USB_Serial-if00-port0   # same as CFS_1
+box_addr: 2
+box_uid: <box 2's uid>
+hub: CFS_1
+extruder: extruder
+
+[AFC_lane lane5]
+unit: CFS_2:1
+# ... lane6-lane8 with unit: CFS_2:2 to CFS_2:4
+```
+
+## [temperature_sensor sensor_name] Section (Creality CFS)
+
+Shows a CFS box's temperature and humidity.
+
+``` cfg
+[temperature_sensor CFS_1]
+sensor_type: aht2x
+afc_type: CFS
+cfs_unit: CFS_1   #    The [AFC_CFS] unit to read.
 ```

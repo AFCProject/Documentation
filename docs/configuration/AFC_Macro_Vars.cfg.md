@@ -509,7 +509,9 @@ variables help define items such as locations, speed, and other parameters that 
 [gcode_macro _AFC_POOP_VARS]
 description: Poop macro configuration variables
 gcode: # Leave empty
-variable_purge_loc_xy             : -1, -1    
+variable_purge_loc_xy             : -1, -1
+# variable_min_z                  : 0
+# variable_safe_loc_y             : <Y>
 variable_purge_spd                : 6.5      
 variable_z_purge_move             : True 
 variable_fast_z                   : 200
@@ -519,6 +521,7 @@ variable_purge_start              : 0.6
 variable_part_cooling_fan         : True      
 variable_part_cooling_fan_speed   : 1.0     
 variable_purge_cool_time          : 2
+variable_part_cooling_only_cool_poop : False
 variable_purge_length             : 72.111
 variable_purge_length_minimum     : 60.999
 variable_purge_length_modifier    : 1
@@ -532,6 +535,34 @@ variable_purge_length_addition    : 0
     (x,y) Location of where to purge.
 
 -----
+=== "variable_min_z"
+    Default: Not set (disabled)
+
+    Minimum machine Z height, in mm, for travel to and from the purge location. Before XY travel,
+    `AFC_POOP` raises Z to this height if needed. If Z is already higher, it stays at that height.
+    G-code Z offsets are accounted for. A value above the machine's Z limit raises an error.
+
+    With `variable_z_purge_move: True`, the purge can move below this height, but the final Z lift
+    reaches at least `variable_min_z` before leaving the purge location. Set
+    `variable_z_purge_move: False` for a chute that needs a fixed Z during purging. In that case,
+    the macro keeps the approach height throughout the purge, which may be above `variable_min_z`.
+
+-----
+=== "variable_safe_loc_y"
+    Default: Not set (disabled)
+
+    Optional Y coordinate, in mm, for entering and leaving the purge location. Replace `<Y>` with
+    a value within the printer's travel range that clears the chute for X travel.
+
+    On entry, `AFC_POOP` first moves to this Y at the current X, then moves X to the purge X,
+    and finally moves Y to the purge Y from `variable_purge_loc_xy`. If already at the purge XY
+    position within 0.001 mm on both axes, it skips these entry moves. After purging, it still
+    moves to the safe Y at the purge X. X and Y must be homed to use this option.
+
+    Requires `variable_restore_position: False`. If it is `True`, `AFC_POOP` raises an error
+    before purging. With this option unset, the macro moves directly to the purge XY position.
+
+-----
 === "variable_purge_spd"
     Default: `6.5`  
     This is the value that is used to define the purge speed in `mm/s`.
@@ -539,9 +570,9 @@ variable_purge_length_addition    : 0
 -----
 === "variable_z_purge_move"
     Default: `True`  
-    This is the value that is used to define whether the Z axis should be moved during the purge.
-    Set to `False` to not move in Z during the `poop` macro.
-    This value should be set to `True` or `False`.
+    Enables Z movements used to form the purge blobs and the final Z lift. Set to `False` to
+    purge at the approach height without these Z moves. An initial lift required by
+    `variable_min_z` still occurs before XY travel, even when this is `False`.
 
 -----
 === "variable_fast_z"
@@ -559,9 +590,11 @@ variable_purge_length_addition    : 0
 -----
 === "variable_restore_position"
     Default: `False`  
-    This is the value that is used to define whether the toolhead returns to the initial position after the purge is 
-    complete. 
-    This value should be set to `True` or `False`.
+    Set to `True` to return the toolhead to its initial position after purging. When
+    `variable_min_z` is configured, the macro returns to the initial XY position at the current
+    height before restoring the saved position, including Z.
+
+    Must be `False` when `variable_safe_loc_y` is configured.
 
 -----
 === "variable_purge_start"
@@ -587,6 +620,13 @@ variable_purge_length_addition    : 0
     Default: `2`  
     This is the value that is used to define the time to cool down the part cooling fan. 
     This value should be set to a value in seconds.
+
+-----
+=== "variable_part_cooling_only_cool_poop"
+    Default: `False`  
+    When set to `True` with `variable_part_cooling_fan`, the fan is off while extruding and runs at
+    `variable_part_cooling_fan_speed` only during `variable_purge_cool_time`.
+    This value should be set to `True` or `False`.
 
 -----
 === "variable_purge_length"
@@ -692,7 +732,9 @@ description: Brush macro configuration variables
 gcode: # Leave empty
 
 
-variable_brush_loc                : -1,-1,-1  
+variable_brush_loc                : -1,-1,-1
+# variable_min_z                  : 0
+# variable_safe_loc_y             : <Y>
 variable_brush_clean_speed        : 150      
 variable_brush_clean_accel        : 0 
 variable_brush_width              : 30        
@@ -709,8 +751,32 @@ variable_tool_servo_angle_in      : 0
 -----
 === "variable_brush_loc"
     Default: `-1,-1,-1`  
-    Position of the center of the brush (Set Z to -1 if you don't want a z move)
-    This should be set to the location of the brush in the X,Y,Z axis.
+    X, Y, Z coordinates of the center of the brush. Set Z to `-1` to keep the approach height
+    after any lift required by `variable_min_z`. This may be above `variable_min_z`.
+
+    An explicit brush Z must correspond to a machine Z at or above `variable_min_z` when that
+    option is configured; otherwise, `AFC_BRUSH` raises an error.
+
+-----
+=== "variable_min_z"
+    Default: Not set (disabled)
+
+    Minimum machine Z height, in mm, for travel to the brush and wiping. Before moving to the
+    brush XY position, `AFC_BRUSH` raises Z to this height if needed. It does not lower Z if
+    already higher. G-code Z offsets are accounted for. A value above the machine's Z limit
+    raises an error.
+
+-----
+=== "variable_safe_loc_y"
+    Default: Not set (disabled)
+
+    Optional Y coordinate, in mm, for leaving the brush. Replace `<Y>` with a value within the
+    printer's travel range that clears the brush. After wiping and any `variable_z_move` lift,
+    `AFC_BRUSH` moves to this Y at the brush X using `variable_brush_clean_speed`.
+
+    This waypoint is used only on exit. The macro moves directly to the brush XY position on
+    entry. When brushing after a purge, configure `variable_safe_loc_y` in `_AFC_POOP_VARS`
+    so the purge macro clears the chute before brushing starts.
 
 -----
 === "variable_brush_clean_speed"
@@ -783,7 +849,9 @@ variables help define items such as locations, speed, and other parameters that 
 description: Park macro configuration variables
 gcode: # Leave empty
 
-variable_park_loc_xy              : -1, -1    
+variable_park_loc_xy              : -1, -1
+# variable_min_z                  : 0
+# variable_safe_loc_y             : <Y>
 variable_z_hop                    : 0 
 ```
 
@@ -792,6 +860,32 @@ variable_z_hop                    : 0
     Default: `-1, -1`  
     This is the value that is used to define the location of the park in the X and Y axis. 
     This should be set to the location of the park in the X,Y axis.
+
+-----
+=== "variable_min_z"
+    Default: Not set (disabled)
+
+    Minimum machine Z height, in mm, for travel to the park location. Before XY travel,
+    `AFC_PARK` moves to the height calculated from `variable_z_hop`, raised as needed to meet
+    `variable_min_z`. G-code Z offsets are accounted for. A value above the machine's Z limit
+    raises an error. If `variable_park_z` is enabled, the macro can lower Z after reaching the
+    park position; `variable_min_z` applies to the approach, not the final parked height.
+
+-----
+=== "variable_safe_loc_y"
+    Default: Not set (disabled)
+
+    Optional Y coordinate, in mm, for approaching the park location. Replace `<Y>` with a value
+    within the printer's travel range that allows clear X travel.
+
+    `AFC_PARK` first moves to this Y at the current X, then moves X to the park X, and finally
+    moves Y to the park Y. The target comes from `variable_park_loc_xy`, unless overridden by
+    the command's `X` or `Y` parameters. If already at the target XY position within 0.001 mm
+    on both axes, it skips these entry moves. Z adjustments still apply. X and Y must be homed
+    to use this option.
+
+    This waypoint is used only on entry. The command following `AFC_PARK` must provide a safe
+    exit path. With this option unset, the macro moves directly to the park XY position.
 
 -----
 === "variable_z_hop"

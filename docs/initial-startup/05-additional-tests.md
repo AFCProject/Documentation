@@ -1,7 +1,7 @@
 ## Further tests
 
 === "BoxTurtle"
-    
+
     ### Respoolers
 
     Run the ``TEST`` command against each lane (one at a time) to verify proper respooler operation:
@@ -47,6 +47,18 @@
     
     If you are able to load filament into all lanes and get a green LED indicator, and the console
     reports no errors, move on to the next step.
+
+=== "NightOwl"
+
+    ### Prep sensor and motor direction
+    Insert filament into a lane and keep feeding until the prep sensor is triggered, this should activate the correct stepper for that lane and the extruder gears should catch the filament and load it further until filament reaches the load sensor.
+
+    If the extruder gears are not pulling in the filament and it feels like the extruder motor is pushing back on the filament, try reversing the `dir_pin` setting for that extruder motor in your unit-specific config file (e.g., `AFC/AFC_NightOwl_1.cfg`).
+
+    If filament has triggered your prep sensor and your motor is not activated, check to make sure your load sensor didn't get swapped for the prep sensor.
+
+    If you are able to load filament into all lanes, and the console reports no errors, move on to the next step.
+
 === "HTLF"
 
     --8<-- "includes/install/additional_tests_lane_selection.md"
@@ -66,7 +78,7 @@
     --8<-- "includes/install/additional_tests_lane_selection.md"
 
 === "EMU"
-    
+
     ### For sensorless hub setups:
     Insert filament and verify that AFC moves filament to load sensor and then backs up the filament. Your load sensor in Fluidd/Mainsail should show it's
     not detected.
@@ -78,6 +90,72 @@
 
     !!! note
         Please see additional note about EMUs default config setup [here](../configuration/AFC_UnitType_1.cfg.md#afc_emu-unit_name-section)
+
+=== "ACE Pro 1/2"
+
+    ### Load to hub
+
+    Insert a spool into a lane. The ACE should feed filament to the hub itself; run
+    `AFC_ACE_STATUS UNIT=Ace_1` (or `Ace2_1` for ACE Pro 2) and confirm that lane's slot reports as loaded.
+    If it does not feed, or AFC reports an error, double check `serial_port`/`ace_index` and that
+    `dist_hub` is set for the lane.
+
+    !!! note
+        The manual distance check below only applies if your hub does not have a switch (`switch_pin: virtual`).
+        If your hub has a switch, run
+        [AFC_CALIBRATION](../klipper/internal/calibration.md#AFC_functions.afcFunction.cmd_AFC_CALIBRATION) for
+        each lane instead to automatically calibrate `dist_hub`.
+
+    Watch the PTFE tube at the hub while it feeds. Filament should stop right at the hub, not go past it
+    or push into it, and not stop short of it either. Eject the lane, then adjust that lane's `dist_hub`
+    and reload it to test again:
+
+    - Goes past/into the hub: decrease the length with `SET_HUB_DIST LANE=<lane_name> LENGTH=-<amount>`.
+    - Stops short of the hub: increase the length with `SET_HUB_DIST LANE=<lane_name> LENGTH=+<amount>`.
+
+    Repeat per lane until each one stops right before the hub. Once you're satisfied with the length,
+    run `SAVE_HUB_DIST LANE=<lane_name>` for each lane to save the value to the config file.
+
+    !!! note
+        The next section, Buffer, does not apply to the ACE unless you've added an additional buffer
+        into the ACE's PTFE path.
+
+=== "Creality CFS"
+
+    ### Spool detection
+
+    Insert a spool into a slot. The box draws the filament in by itself, and the lane should show as ready in
+    Mainsail/Fluidd. There is no hub distance to set or check: the box feeds until the toolhead sensor triggers.
+
+    ### Cutter switch
+
+    If you set `cutter_sensor_pin`, check it against your cut position. The CFS kit's cutter switch is an
+    end-of-travel switch: it closes only when the blade has nearly finished its stroke. With nothing hot and the
+    toolhead empty, after setting `pin_loc_xy` and `cut_direction` as on the [Macro variables](07-macro-variables.md)
+    page:
+
+    1. Home the printer and move the toolhead to about 6 mm before `pin_loc_xy`, on the side the cut starts from.
+    1. Step toward the pin, 0.5 mm at a time near the end, and stop the moment the cutter arm touches it. If that
+        isn't where `pin_loc_xy` puts it, correct `pin_loc_xy`.
+    1. Keep stepping 0.5 mm at a time and run `AFC_CFS_STATUS UNIT=CFS_1` after each. Note the position where
+        `cutter sensor` turns `triggered`. If it never does, try the inverted pin (`!` in front of the pin name).
+    1. Set `cut_move_dist` to the distance from `pin_loc_xy` to the trigger point, plus about 1 mm (`AFC_CUT` measures
+        `cut_move_dist` from `pin_loc_xy`), then move the toolhead back away from the pin.
+    1. With filament loaded by hand and the nozzle hot, run `AFC_CUT`. If the filament isn't cut through, raise
+        `cut_move_dist` 0.3 mm at a time.
+
+    ### Load and unload
+
+    Home the printer, heat the nozzle and load lane 1 with `T0`. A load takes about 25 seconds once the nozzle is hot:
+    the box feeds to the toolhead sensor, then the extruder makes two short pushes while the box hands the filament
+    over. During the hand-off the loading slot flashes red for about two seconds; the load completes normally. Then
+    change to another lane with `T1` and check that the cut, unload and reel-back into the box complete.
+
+    If the extruder gears click during an unload, the retract after the cut is too long; see `unload_retract_steps`
+    in the [configuration reference](../configuration/AFC_UnitType_1.cfg.md#afc_cfs-unit_name-section).
+
+    !!! note
+        The next section, Buffer, does not apply to the CFS. The CFS 4-in-1 buffer is managed by the box itself.
 
 ### Buffer
 
@@ -96,8 +174,8 @@
         For BoxTurtle, this is typically `Turtle_1`. Check your unit-specific config file for the correct buffer name.
 
     Confirm proper operation of your buffer before proceeding.
-=== "FPS/PSF Buffer"
+=== "Compensator and FPS/PSF Buffers"
     To test that your buffer is configured correctly, while looking at the sensor in your Fluidd/Mainsail UI move the buffer until its in the "compressed" position.
-    Verify that the PSF compressed sensor shows as detected. If expanded is being detected, set `reversed` variable to `True`. Restart klipper and verify that compressed
+    Verify that the compressed sensor shows as detected. If expanded is being detected, set `reversed` variable to `True/False`(inverse of what it's currently set to). Restart klipper and verify that compressed
     is detected when moving to the compressed position, expanded is detected when in the expanded position and expanded/compressed sensors don't detect when
     in neutral position.

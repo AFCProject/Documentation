@@ -2,6 +2,7 @@
 
 Thanks for your interest in contributing! Whether it's a bug report, new feature, or documentation fix, your help is welcome and appreciated.
 
+# ** All documentation PRs must be linked to their relevant AFC-Klipper-Add-On PR if applicable in the description.**
 ## Getting Started
 
 1. **Fork the repository** and create your branch from `DEV` branch.
@@ -14,6 +15,9 @@ The only exception to this would be if the changes are in the current deployed v
 
 ## Guidelines
 
+### Images
+
+- Images should be in a `.webp` format where at all possible. 
 ### Code Style
 
 - Python code should follow [PEP 8](https://peps.python.org/pep-0008/) as closely as possible.

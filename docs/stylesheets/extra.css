@@ -45,3 +45,25 @@
 
 img[alt=stats_normal]{ width: 60%; float:left}
 img[alt=stats_short]{width: 35%}
+
+.center-image {
+  display: block;
+  margin: 0 auto;
+}
+
+.image-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.image-row p {
+  margin: 0;
+}
+
+.image-row img {
+  max-width: 100%;
+  height: auto;
+}

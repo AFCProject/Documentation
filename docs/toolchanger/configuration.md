@@ -41,8 +41,12 @@ config page. Only add the additional variables from below that are required for 
 Multiple `AFC_extruder` config sections are needed, if you have 4 toolheads then you need to make
 sure you have 4 `AFC_extruder` config sections even if your toolhead is being used in standalone mode.
 
-Currently standalone toolheads require a toolhead sensor, as this is how AFC knows when a standalone
-toolhead is loaded.
+Standalone toolheads need a value set for `pin_tool_start`, there are two options for this:
+a physical toolhead sensor (recommended), which allows AFC to detect loads, unloads, and
+runouts automatically, or a `virtual` sensor for toolheads with no physical sensor installed (see
+[Standalone Mode](#standalone-mode) below).
+
+A physical sensor is recommended over `virtual` whenever one is available, since `virtual` cannot detect runouts.
 
 !!! note
     These options are only required for multi-toolhead toolchanger setups. Leave all of
@@ -254,6 +258,16 @@ In standalone mode, the `[AFC_extruder]` section is treated directly as an AFC l
 both configured this way; they are part of the `Tools` toolchanger unit and participate in
 tool selection, but have no HTLF lane feeding them.
 
+If a standalone toolhead does not have a physical filament sensor, you can set
+`pin_tool_start: virtual` to use a software-only sensor instead of wiring up a pin.
+
+!!! warning "`virtual` disables filament runout detection"
+    Once `pin_tool_start: virtual` is set and enabled, AFC always reports filament as present
+    on that toolhead, starting from boot. There is no hardware sensor to catch a runout, so AFC
+    has no way to automatically detect when the toolhead actually runs out of filament.
+    Only use `virtual` if you are certain the toolhead will not run out mid-print, or if
+    you have another way to catch runouts yourself.
+
 **Extruder configuration:**
 
 ```ini
@@ -275,8 +289,17 @@ status_led_idx: 3
 
 !!! note
     Standalone extruders appear in the `AFC_Toolchanger` unit within AFC's var file
-    with `hub: direct`. They are tracked for load/prep state via their toolhead sensor
-    but do not participate in AFC's filament loading sequences.
+    with `hub: direct`. They are tracked for load/prep state via their toolhead sensor,
+    and that sensor is what drives AFC's automatic load/unload sequence for the lane.
+    Filament is inserted manually (or fed by the toolhead itself), but the toolhead
+    sensor (`pin_tool_start`) still triggers AFC to run the load/unload sequence.
+
+The automatic sequence runs whenever `pin_tool_start` changes state, AFC is ready, and
+prep for the lane has completed, as long as the toolhead is not actively printing (picked
+up and in use). This means it can trigger asynchronously while a print is running and the
+toolhead is docked, or any time the toolhead is on the shuttle (picked up) with no print
+running; inserting filament in either case starts the load sequence. AFC only blocks the
+automatic sequence while the toolhead is actively printing.
 
 ---
 
