@@ -2,6 +2,7 @@
 
 Thanks for your interest in contributing! Whether it's a bug report, new feature, or documentation fix, your help is welcome and appreciated.
 
+# ** All documentation PRs must be linked to their relevant AFC-Klipper-Add-On PR if applicable in the description.**
 ## Getting Started
 
 1. **Fork the repository** and create your branch from `DEV` branch.
