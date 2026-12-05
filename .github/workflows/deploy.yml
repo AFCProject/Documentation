@@ -3,7 +3,7 @@ name: Deploy to GCS
 on:
   push:
     branches:
-      - DEV
+      - main
 
 jobs:
   deploy:
@@ -35,4 +35,4 @@ jobs:
       - uses: google-github-actions/setup-gcloud@v2
 
       - name: Deploy to GCS
-        run: gsutil -m rsync -r -d site/ gs://dev.afcproject.dev
+        run: gsutil -m rsync -r -d site/ gs://www.afcproject.dev
