@@ -79,6 +79,8 @@ nav:
           - Toolhead Variable Calculation: toolhead/calculation.md
           - Purge Setup: toolhead/purge_setup.md
       - TD-1: td1.md
+      - Developer Support:
+          - Toolhead Cutaways: toolhead/cutaways.md
   - Initial Startup:
       - Overview: initial-startup/01-overview.md
       - Flashing: initial-startup/02-flashing.md
