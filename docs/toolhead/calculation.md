@@ -219,7 +219,7 @@ crucial for ensuring that the toolhead operates correctly with the AFC system.
         The load stops 30mm past the `pin_tool_start` trigger: three 10mm steps until `pin_tool_end` triggers.
 
     <small>How these drawings were made, and how to draw them for another toolhead:
-    [Drawing tool_stn cutaways](tool_stn_cutaways.md).</small>
+    [Toolhead Cutaways](cutaways.md#example-tool_stn).</small>
 
     The easiest way to calculate this value is to start with a recommended value based on your toolhead/extruder combination.
     A table of common values is provided [here](../initial-startup/06-hotend-values.md).
