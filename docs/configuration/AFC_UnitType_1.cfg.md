@@ -964,8 +964,15 @@ finish_tail_on_runout: False
 tail_size: 0
 #    Default: 0
 #    Length in mm of filament left in the path when a spool runs out. Ends
-#    the tail when there is no toolhead sensor. Setting value here overrides
-#    values set in AFC.cfg file.
+#    the tail when there is no toolhead sensor. When 0, AFC uses the lane's
+#    `dist_hub` plus the hub's `afc_bowden_length`, or `dist_hub` alone for a
+#    direct hub. Setting value here overrides values set in AFC.cfg file.
+purge_tail: True
+#    Default: True
+#    When True and a tool change comes while the tail of an empty spool is
+#    still in the path, AFC purges the rest of it with the poop macro. When
+#    False, AFC pauses so you can pull the tail out by hand. Setting value
+#    here overrides values set in AFC.cfg file.
 capture_td1_when_loaded: False
 #    Default: False
 #    When set to True and TD-1 device is correctly configured in moonraker, 
