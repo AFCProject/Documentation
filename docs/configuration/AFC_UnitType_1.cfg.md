@@ -955,6 +955,17 @@ unload_on_runout: False
 #    When True, AFC will unload lane and then pause when runout is 
 #    triggered and spool to swap is not set (infinite spool). Setting
 #    value here overrides values set in AFC.cfg file.
+finish_tail_on_runout: False
+#    Default: False
+#    When True and a spool runs out, AFC prints the filament still in the
+#    path first, then changes to the runout lane, or pauses when none is
+#    set. The empty lane is not cut or retracted. See `finish_tail_on_runout`
+#    in AFC.cfg. Setting value here overrides values set in AFC.cfg file.
+tail_size: 0
+#    Default: 0
+#    Length in mm of filament left in the path when a spool runs out. Ends
+#    the tail when there is no toolhead sensor. Setting value here overrides
+#    values set in AFC.cfg file.
 capture_td1_when_loaded: False
 #    Default: False
 #    When set to True and TD-1 device is correctly configured in moonraker, 

@@ -14,6 +14,14 @@ During printing if the PREP sensor goes low, one of two things can happen.
   lane, then load the runout lane. If tool loading was successful print will continue. If tool load was unsuccessful AFC
   will issue pause command and an error will be displayed.  
 
+By default AFC acts as soon as the spool runs out, even though the end of the filament, called the tail, is still in the
+path to the toolhead. The tail can already be past the unit's grip, so a cut and retract can't pull it back. Set
+`finish_tail_on_runout: True` in your AFC config, or in a unit's config, and AFC prints the tail first. It then changes
+to the runout lane, or pauses when none is set, without cutting or retracting the empty lane. The toolhead sensor
+(`pin_tool_start`) going low marks the end of the tail. Without a toolhead sensor, set `tail_size` to the length in mm
+of filament left in the path and AFC ends the tail after that much has been extruded. With neither, AFC pauses as soon
+as the spool runs out.
+
 A debounce delay can also be added so that the sensor(s) need to be low for a period of time before triggering the
 runout logic. By default, this is set to zero but can be changed by adding `debounce_delay: <delay_value>` to your AFC
 config which is a global value. Debounce delay can also be added in AFC_extruder, AFC_hub, AFC_stepper, and AFC_lane

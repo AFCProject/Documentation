@@ -225,6 +225,23 @@ unload_on_runout: False
 #    Default: False
 #    When True AFC will unload lane and then pause when runout is triggered 
 #    and spool to swap to is not set(infinite spool).
+finish_tail_on_runout: False
+#    Default: False
+#    When True and a spool runs out, AFC prints the filament still in the
+#    path first, then changes to the runout lane, or pauses when none is
+#    set. The empty lane is not cut or retracted, since its tail is already
+#    past the unit's grip. The toolhead sensor (`pin_tool_start`) emptying
+#    ends the tail. Without one, `tail_size` does. With neither, AFC pauses
+#    as soon as the spool runs out. A buffer set as `pin_tool_start: buffer`
+#    does not count as a toolhead sensor here.
+#    Variable can be overridden in [AFC_Boxturtle/AFC_NightOwl etc]
+#    sections.
+tail_size: 0
+#    Default: 0
+#    Length in mm of filament left in the path when a spool runs out. Ends
+#    the tail of `finish_tail_on_runout` when there is no toolhead sensor.
+#    Variable can be overridden in [AFC_Boxturtle/AFC_NightOwl etc]
+#    sections.
 print_short_stats: False
 #    Default: False
 #    When True AFC_STATS macro will print out in a skinnier format to better
