@@ -966,7 +966,9 @@ tail_size: 0
 #    Length in mm of filament left in the path when a spool runs out. Ends
 #    the tail when there is no toolhead sensor. When 0, AFC uses the lane's
 #    `dist_hub` plus the hub's `afc_bowden_length`, or `dist_hub` alone for a
-#    direct hub. Setting value here overrides values set in AFC.cfg file.
+#    direct hub. A hub with an `afc_bowden_length` of 0, such as the CFS hub,
+#    gives no length, so set a positive `tail_size`. Setting value here
+#    overrides values set in AFC.cfg file.
 purge_tail: True
 #    Default: True
 #    When True and a tool change comes while the tail of an empty spool is
