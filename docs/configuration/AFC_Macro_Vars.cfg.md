@@ -852,6 +852,7 @@ gcode: # Leave empty
 variable_park_loc_xy              : -1, -1
 # variable_min_z                  : 0
 # variable_safe_loc_y             : <Y>
+variable_leave_chute              : False
 variable_z_hop                    : 0 
 ```
 
@@ -884,8 +885,22 @@ variable_z_hop                    : 0
     on both axes, it skips these entry moves. Z adjustments still apply. X and Y must be homed
     to use this option.
 
-    This waypoint is used only on entry. The command following `AFC_PARK` must provide a safe
-    exit path. With this option unset, the macro moves directly to the park XY position.
+    `AFC_PARK` uses this waypoint only on entry. The command following `AFC_PARK` must provide a
+    safe exit path. With this option unset, the macro moves directly to the park XY position.
+
+-----
+=== "variable_leave_chute"
+    Default: `False`
+
+    When `True`, AFC moves Y to `variable_safe_loc_y` after an unload that is not part of a tool
+    change, so the toolhead is not left in the purge chute. This applies after the `TOOL_UNLOAD`
+    command, a lane button unload, the unload of a runout pause with `unload_on_runout`, and the
+    `AFC_CFS_TOOL_UNLOAD` command. It only moves after the unload succeeded and when
+    `variable_safe_loc_y` is set.
+
+    The move is a Y-only `G1` at `variable_travel_speed * 60` from `_AFC_GLOBAL_VARS`, or at 120
+    mm/s when that is not set. This variable is read from `_AFC_PARK_VARS` only, so a
+    per-toolhead `_AFC_PARK_VARS_<extruder_name>` macro does not change it.
 
 -----
 === "variable_z_hop"
