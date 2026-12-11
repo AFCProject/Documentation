@@ -334,18 +334,19 @@ load_undershoot: 20
 pre_sensor_settle_dwell: 0.25
 #    Default: 0.25
 #    Seconds to wait after a homing move to the toolhead/buffer endstop reports a trigger
-#    before re-checking the lane's pre extruder gear toolhead sensor. A homing move's endstop
-#    and a buffer's advance/trailing sensor state are reported through separate MCU polling
-#    paths, so the sensor can briefly lag behind an already-confirmed homing trigger; this
-#    gives it time to catch up before AFC backs up and retries unnecessarily.
+#    before re-checking the lane's pre extruder gear toolhead sensor, and again after each
+#    nudge below. A homing move's endstop and a buffer's advance/trailing sensor state are
+#    reported through separate MCU polling paths, so the sensor can briefly lag behind an
+#    already-confirmed homing trigger.
 pre_sensor_nudge_dist: 5
 #    Default: 5
 #    Distance in mm to nudge filament forward, per attempt, if the pre extruder gear
 #    toolhead sensor still isn't triggered after pre_sensor_settle_dwell.
 pre_sensor_nudge_attempts: 3
 #    Default: 3   Minimum: 0
-#    Number of pre_sensor_nudge_dist forward nudges to try before giving up on the pre
-#    extruder gear toolhead sensor triggering on its own. Set to 0 to disable nudging.
+#    Number of pre_sensor_nudge_dist forward nudges to try each time the pre extruder gear
+#    toolhead sensor fails to trigger on its own; a retried homing attempt runs this again.
+#    Set to 0 to disable nudging.
 temp_wait_tolerance: 5.0
 #    Default: 5.0
 #    Temperature +/- tolerance when waiting on hotend to reach a target. AFC will proceed
