@@ -225,6 +225,24 @@ unload_on_runout: False
 #    Default: False
 #    When True AFC will unload lane and then pause when runout is triggered 
 #    and spool to swap to is not set(infinite spool).
+finish_tail_on_runout: False
+#    Default: False
+#    When True, AFC prints the filament left in the tube after a spool runs
+#    out, then swaps to the runout lane, or pauses if none is set.
+#    Variable can be overridden in [AFC_Boxturtle/AFC_NightOwl etc]
+#    sections.
+tail_size: 0
+#    Default: 0
+#    How much filament in mm is left in the tube when a spool runs out. When
+#    0, AFC adds up `dist_hub` and `afc_bowden_length`. Set this for a CFS.
+#    Variable can be overridden in [AFC_Boxturtle/AFC_NightOwl etc]
+#    sections.
+purge_tail: True
+#    Default: True
+#    For a tool change that comes before the leftover filament is used up.
+#    True purges it out, False pauses so you can pull it out by hand.
+#    Variable can be overridden in [AFC_Boxturtle/AFC_NightOwl etc]
+#    sections.
 print_short_stats: False
 #    Default: False
 #    When True AFC_STATS macro will print out in a skinnier format to better
