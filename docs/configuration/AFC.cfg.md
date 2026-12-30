@@ -227,35 +227,20 @@ unload_on_runout: False
 #    and spool to swap to is not set(infinite spool).
 finish_tail_on_runout: False
 #    Default: False
-#    When True and a spool runs out, AFC prints the filament still in the
-#    path first, then changes to the runout lane, or pauses when none is
-#    set. The empty lane is not cut or retracted, since its tail is already
-#    past the unit's grip. The toolhead sensor (`pin_tool_start`) emptying
-#    ends the tail. Without one, the tail length does, see `tail_size`. If
-#    that can't be worked out, AFC pauses as soon as the spool runs out. A
-#    buffer set as `pin_tool_start: buffer` does not count as a toolhead
-#    sensor here, so AFC uses the tail length instead. If a tool change
-#    comes while the tail is still in the path, AFC purges the rest of it
-#    with the poop macro before loading the next lane, and pauses when it
-#    can't. See `purge_tail`.
+#    When True, AFC prints the filament left in the tube after a spool runs
+#    out, then swaps to the runout lane, or pauses if none is set.
 #    Variable can be overridden in [AFC_Boxturtle/AFC_NightOwl etc]
 #    sections.
 tail_size: 0
 #    Default: 0
-#    Length in mm of filament left in the path when a spool runs out. Ends
-#    the tail of `finish_tail_on_runout` when there is no toolhead sensor.
-#    When 0, AFC uses the lane's `dist_hub` plus the hub's
-#    `afc_bowden_length`, or `dist_hub` alone for a direct hub. A hub with
-#    an `afc_bowden_length` of 0, such as the CFS hub, gives no length, so
-#    set a positive `tail_size`.
+#    How much filament in mm is left in the tube when a spool runs out. When
+#    0, AFC adds up `dist_hub` and `afc_bowden_length`. Set this for a CFS.
 #    Variable can be overridden in [AFC_Boxturtle/AFC_NightOwl etc]
 #    sections.
 purge_tail: True
 #    Default: True
-#    When True and a tool change comes while the tail of an empty spool is
-#    still in the path, AFC purges the rest of it with the poop macro. When
-#    False, AFC pauses so you can pull the tail out by hand, then run
-#    `UNSET_LANE_LOADED` and load the next lane.
+#    For a tool change that comes before the leftover filament is used up.
+#    True purges it out, False pauses so you can pull it out by hand.
 #    Variable can be overridden in [AFC_Boxturtle/AFC_NightOwl etc]
 #    sections.
 print_short_stats: False
