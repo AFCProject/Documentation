@@ -149,3 +149,10 @@ These commands are used for various purposes, including error handling, tool cha
     options:
       docstring_style: numpy
       heading_level: 3
+
+-----
+[AFC_LOG]
+::: AFC_functions.afcFunction.cmd_AFC_LOG
+    options:
+      docstring_style: numpy
+      heading_level: 3

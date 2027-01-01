@@ -46,6 +46,9 @@ nav:
       - Toolchangers:
           - Overview: toolchanger/overview.md
           - Configuration: toolchanger/configuration.md
+          - Native Toolchanging: toolchanger/native.md
+          - ATC / Hotend Changer: toolchanger/atc.md
+          - Calibration: toolchanger/calibration.md
           - Print Start/End Macros: toolchanger/print_start_end.md
           - Slicer Config: toolchanger/slicer_config.md
           - Commercial Printers:
@@ -156,7 +159,7 @@ plugins:
         python:
           options:
             show_source: false
-          paths: [./AFC-Klipper-Add-On/extras/]
+          paths: [./AFC-Klipper-Add-On/extras/, ./AFC-Klipper-Add-On/lib/src/]
   - include-markdown
   - redirects:
       redirect_maps:

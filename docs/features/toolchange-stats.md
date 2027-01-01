@@ -13,7 +13,7 @@ time:
 - [AFC_STATS](../klipper/internal/misc.md#AFC.afc.cmd_AFC_STATS) - prints statistics to console  
 - [AFC_CHANGE_BLADE](../klipper/internal/misc.md#AFC.afc.cmd_AFC_CHANGE_BLADE) - run macro when blade is changed, sets date
   that blade was changed and resets `Total since changed` count  
-- [AFC_RESET_MOTOR_TIME](../klipper/internal/lane.md#AFC_assist.Espooler.cmd_AFC_RESET_MOTOR_TIME) - run macro when N20
+- [AFC_RESET_MOTOR_TIME](../klipper/internal/lane.md#afc_lib.assist.espooler.Espooler.cmd_AFC_RESET_MOTOR_TIME) - run macro when N20
   motor has been swapped out in a lane  
 - [AFC_RESET_STATS](../klipper/internal/misc.md#AFC.afc.cmd_AFC_RESET_STATS) - run macro to reset extruder and lane counts
 

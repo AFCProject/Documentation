@@ -20,10 +20,10 @@ are all the values that go into the print assist logic: `enable_assist`, `enable
 
 With this functionality the following macros allow you to enable/disable and tweak the settings for print assist:
 
-- [SET_ESPOOLER_VALUES](../klipper/internal/lane.md#AFC_assist.Espooler.cmd_SET_ESPOOLER_VALUES)  
-- [ENABLE_ESPOOLER_ASSIST](../klipper/internal/lane.md#AFC_assist.Espooler.cmd_ENABLE_ESPOOLER_ASSIST)  
-- [DISABLE_ESPOOLER_ASSIST](../klipper/internal/lane.md#AFC_assist.Espooler.cmd_DISABLE_ESPOOLER_ASSIST)  
-- [TEST_ESPOOLER_ASSIST](../klipper/internal/lane.md#AFC_assist.Espooler.cmd_TEST_ESPOOLER_ASSIST)    
+- [SET_ESPOOLER_VALUES](../klipper/internal/lane.md#afc_lib.assist.espooler.Espooler.cmd_SET_ESPOOLER_VALUES)  
+- [ENABLE_ESPOOLER_ASSIST](../klipper/internal/lane.md#afc_lib.assist.espooler.Espooler.cmd_ENABLE_ESPOOLER_ASSIST)  
+- [DISABLE_ESPOOLER_ASSIST](../klipper/internal/lane.md#afc_lib.assist.espooler.Espooler.cmd_DISABLE_ESPOOLER_ASSIST)  
+- [TEST_ESPOOLER_ASSIST](../klipper/internal/lane.md#afc_lib.assist.espooler.Espooler.cmd_TEST_ESPOOLER_ASSIST)    
 
 If the default values for print assist are unspooling too much you can start off by changing either `max_motor_rpm` or
 `spool_ratio` to decrease the time that the N20 motors are active (aka cruise_time).

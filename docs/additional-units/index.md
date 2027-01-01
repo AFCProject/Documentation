@@ -11,6 +11,8 @@ The AFC-Klipper-Add-On supports the use of multiple units. They can be any combi
 - EMU
 - Creality CFS
 
+An [ATC](../toolchanger/atc.md) can only be installed as the first unit, so it is not in the additional unit menu.
+
 The `install-afc.sh` script has an option to install additional units. When running the script, you can select `A`
 in order to access the additional unit menu. From there, you can select which additional units you would like to install. 
 

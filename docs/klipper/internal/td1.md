@@ -25,7 +25,7 @@ These commands are used calibrate TD-1 device(s) and capture TD and color from T
 
 -----
 [AFC_UNIT_TD_ONE_CALIBRATION]
-::: AFC_unit.afcUnit.cmd_AFC_UNIT_TD_ONE_CALIBRATION
+::: afc_lib.unit.unit.afcUnit.cmd_AFC_UNIT_TD_ONE_CALIBRATION
     options:
       docstring_style: numpy
       heading_level: 3

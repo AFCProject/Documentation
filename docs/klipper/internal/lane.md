@@ -96,35 +96,35 @@ the toolhead / extruder.
 
 -----
 [SET_ESPOOLER_VALUES]
-::: AFC_assist.Espooler.cmd_SET_ESPOOLER_VALUES
+::: afc_lib.assist.espooler.Espooler.cmd_SET_ESPOOLER_VALUES
     options:
       docstring_style: numpy
       heading_level: 3
 
 -----
 [ENABLE_ESPOOLER_ASSIST]
-::: AFC_assist.Espooler.cmd_ENABLE_ESPOOLER_ASSIST
+::: afc_lib.assist.espooler.Espooler.cmd_ENABLE_ESPOOLER_ASSIST
     options:
       docstring_style: numpy
       heading_level: 3
 
 -----
 [DISABLE_ESPOOLER_ASSIST]
-::: AFC_assist.Espooler.cmd_DISABLE_ESPOOLER_ASSIST
+::: afc_lib.assist.espooler.Espooler.cmd_DISABLE_ESPOOLER_ASSIST
     options:
       docstring_style: numpy
       heading_level: 3
 
 -----
 [TEST_ESPOOLER_ASSIST]
-::: AFC_assist.Espooler.cmd_TEST_ESPOOLER_ASSIST
+::: afc_lib.assist.espooler.Espooler.cmd_TEST_ESPOOLER_ASSIST
     options:
       docstring_style: numpy
       heading_level: 3
 
 -----
 [AFC_RESET_MOTOR_TIME]
-::: AFC_assist.Espooler.cmd_AFC_RESET_MOTOR_TIME
+::: afc_lib.assist.espooler.Espooler.cmd_AFC_RESET_MOTOR_TIME
     options:
       docstring_style: numpy
       heading_level: 3
@@ -145,14 +145,14 @@ the toolhead / extruder.
 
 -----
 [AFC_SELECT_LANE]
-::: AFC_unit.afcUnit.cmd_AFC_SELECT_LANE
+::: afc_lib.unit.unit.afcUnit.cmd_AFC_SELECT_LANE
     options:
       docstring_style: numpy
       heading_level: 3
 
 -----
 [AFC_UNSELECT_LANE]
-::: AFC_unit.afcUnit.cmd_AFC_UNSELECT_LANE
+::: afc_lib.unit.unit.afcUnit.cmd_AFC_UNSELECT_LANE
     options:
       docstring_style: numpy
       heading_level: 3

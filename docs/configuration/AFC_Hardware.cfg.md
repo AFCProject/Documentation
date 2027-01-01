@@ -126,6 +126,9 @@ tool:
 #
 #    This value is used by AFC to look up the corresponding KTC
 #    tool object and perform tool swaps through KTC.
+#
+#    Only for `backend: ktc`. AFC refuses to start if this is set with
+#    `backend: native` or `backend: atc`.
 map:
 #    Default: <none>
 #    Tool mapping label (e.g. T0, T1, etc).
@@ -136,13 +139,15 @@ map:
 custom_tool_swap:
 #    Default: <none>
 #    Custom macro to run when this tool is selected.
-#    Replaces the default KTC SELECT_TOOL T<n> behavior.
+#    Replaces the default KTC SELECT_TOOL T<n> behavior, or AFC's own
+#    pickup with `backend: native` or `backend: atc`.
 #
 #    Allows full control over tool pickup or activation behavior.
 custom_unselect:
 #    Default: <none>
 #    Custom macro to run when this tool is deselected.
-#    Replaces the default KTC UNSELECT_TOOL behavior.
+#    Replaces the default KTC UNSELECT_TOOL behavior, or AFC's own
+#    dropoff with `backend: native` or `backend: atc`.
 #
 #    Useful for custom docking, parking, or release routines.
 enable_standalone_purge: True
@@ -153,6 +158,62 @@ enable_standalone_purge: True
 #    variable can be set to False.
 #
 #    This variable overrides the global `AFC.cfg` value when set here.
+standalone_auto_load_unload: True
+#    Default: True
+#    Loads or unloads a standalone tool automatically when its toolhead
+#    sensor changes state. Set to False to load and unload by hand.
+#
+#    This variable overrides the global `AFC.cfg` value when set here.
+```
+
+#### Native and ATC Toolchanger Settings
+
+!!! note
+
+    These options are only for toolchangers that use `backend: native` or `backend: atc`, where AFC
+    changes the tools itself. See [Native Toolchanging](../toolchanger/native.md) and
+    [ATC / Hotend Changer](../toolchanger/atc.md).
+
+    `gcode_*_offset`, `*_gcode`, `t_command_restore_axis` and `params_*` fall back to the value in the
+    [`[AFC_Toolchanger]`](AFC_Toolchanger.cfg.md) section when they are not set here.
+
+``` cfg
+detection_pin:
+#    Default: <none>
+#    Pin that sees whether this tool is mounted. Triggered means that the
+#    tool is not mounted. Set it for every tool or for none.
+#
+#    Only for `backend: native`. An ATC has one detection_pin for all
+#    tools in [AFC_Toolchanger], and with `backend: ktc` it belongs in the
+#    klipper-toolchanger [tool] section.
+fan:
+#    Default: <none>
+#    Name of the [fan_generic] section of this tool's part cooling fan,
+#    without "fan_generic". M106 and M107 then control the fan of the
+#    active tool. Cannot be used together with a [fan] section.
+gcode_x_offset: 0
+gcode_y_offset: 0
+gcode_z_offset: 0
+#    Default: 0
+#    Gcode offsets in mm of this tool. AFC_CALIBRATE_TOOL_Z can measure
+#    gcode_z_offset.
+params_park_x:
+params_park_y:
+params_park_z:
+#    Dock position in mm of this tool. Required for the built-in moves of
+#    `backend: atc`. AFC_CALIBRATE_DOCK can find it.
+params_<name>:
+#    Any option that starts with params_ is available in the gcode
+#    templates as tool.params_<name>.
+pickup_gcode:
+dropoff_gcode:
+before_change_gcode:
+after_change_gcode:
+#    Default: value set in [AFC_Toolchanger]
+#    Gcode templates for changing to or from this tool.
+t_command_restore_axis: XYZ
+#    Default: XYZ
+#    Axes to move back to their position before the tool change.
 ```
 
 #### LED Settings
