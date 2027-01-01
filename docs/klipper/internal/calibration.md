@@ -46,21 +46,21 @@ These commands are used to help calibrate the AFC system. Most of them will prov
 
 -----
 [UNIT_CALIBRATION]
-::: AFC_unit.afcUnit.cmd_UNIT_CALIBRATION
+::: afc_lib.unit.unit.afcUnit.cmd_UNIT_CALIBRATION
     options:
       docstring_style: numpy
       heading_level: 3
 
 -----
 [UNIT_LANE_CALIBRATION]
-::: AFC_unit.afcUnit.cmd_UNIT_LANE_CALIBRATION
+::: afc_lib.unit.unit.afcUnit.cmd_UNIT_LANE_CALIBRATION
     options:
       docstring_style: numpy
       heading_level: 3
 
 -----
 [UNIT_BOW_CALIBRATION]
-::: AFC_unit.afcUnit.cmd_UNIT_BOW_CALIBRATION
+::: afc_lib.unit.unit.afcUnit.cmd_UNIT_BOW_CALIBRATION
     options:
       docstring_style: numpy
       heading_level: 3

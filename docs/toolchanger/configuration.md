@@ -17,7 +17,14 @@ Only one section is required per toolchanger system, regardless of how many tool
 
 ```ini
 [AFC_Toolchanger Tools]
+#    What changes the tools: ktc (default), native or atc
+backend: ktc
 ```
+
+The examples on this page use the default `ktc` backend, which works with klipper-toolchanger or your
+own macros. To let AFC change the tools itself, also see [Native Toolchanging](native.md) or
+[ATC / Hotend Changer](atc.md). The [lane-to-toolhead connection modes](#lane-to-toolhead-connection-modes)
+below apply to every backend.
 
 !!! note
     The name following `AFC_Toolchanger` (e.g. `Tools`) is the unit name. This name is
@@ -59,24 +66,22 @@ A physical sensor is recommended over `virtual` whenever one is available, since
 toolchanger_unit: Tools
 
 #    Name of the tool as defined in your klipper-toolchanger configuration.
-#    AFC currently uses this to look up the corresponding tool object and
-#    perform tool swaps through klipper-toolchanger. This option will be
-#    updated as tool swap handling moves into AFC in a future release.
+#    AFC uses this to look up the corresponding tool object and perform
+#    tool swaps through klipper-toolchanger. Only for `backend: ktc`, AFC
+#    refuses to start if this is set with `backend: native` or `atc`.
 tool: tool T0
 
 #    Tool mapping label (e.g. T0, T1, etc).
 #    Only needed when the toolhead is in standalone mode (not attached to
 #    a unit such as AFC_BoxTurtle/HTLF/etc) and you need to override
-#    the T(n) macro assigned by klipper-toolchanger. This behavior is
-#    expected to change as tool swap handling moves into AFC.
+#    the T(n) macro assigned by klipper-toolchanger.
 map: T0
 
 #    Default: <none>  Optional.
 #    Custom macro to run when this tool is selected, replacing the default
 #    SELECT_TOOL T<n> behavior. Only needed if your setup requires a
 #    non-standard selection sequence, for example, an IDEX machine where
-#    tool activation differs from a standard toolchanger. This option will
-#    evolve as tool swap handling moves into AFC in a future release.
+#    tool activation differs from a standard toolchanger.
 custom_tool_swap: SELECT_TOOL T=0
 
 #    Default: <none>  Optional.
@@ -279,9 +284,8 @@ tool: tool T3
 deadband: 10
 toolchanger_unit: Tools
 #    When in standalone mode, use `map` to set the T(n) label for
-#    this toolhead. This currently overrides the default tool number
-#    assigned by klipper-toolchanger and will be updated as tool swap
-#    handling moves into AFC.
+#    this toolhead. With `backend: ktc` this overrides the default tool
+#    number assigned by klipper-toolchanger.
 map: T4
 led_name: neopixel tool_3
 status_led_idx: 3
@@ -315,7 +319,7 @@ automatic sequence while the toolhead is actively printing.
 
 ## `custom_tool_swap` and `custom_unselect`
 
-By default, AFC triggers tool selection by calling `SELECT_TOOL T=<n>` through
+With the default `ktc` backend, AFC triggers tool selection by calling `SELECT_TOOL T=<n>` through
 klipper-toolchanger, where `<n>` is derived from the extruder name (e.g. `extruder1` → `T=1`).
 If your toolchanger numbering does not match this scheme, for example, if klipper-toolchanger
 assigns a different index to a tool, or requires custom tool-selection behavior (e.g. IDEX), you
@@ -332,8 +336,10 @@ installed at all.
     tool swap operations to klipper-toolchanger via `SELECT_TOOL` and `UNSELECT_TOOL`, so
     klipper-toolchanger must be installed and configured. When `custom_tool_swap` and
     `custom_unselect` are set, AFC calls those macros instead and klipper-toolchanger is not
-    required, this is the path IDEX setups use. Tool swap handling is planned to move into AFC
-    directly in a future release, at which point these options may change.
+    required, this is the path IDEX setups use.
+
+    With `backend: native` or `backend: atc`, a tool that sets these options uses the macros
+    instead of AFC's own pickup and dropoff.
 
 ```ini
 [AFC_extruder extruder4]
@@ -346,10 +352,6 @@ custom_tool_swap: TOOL4
 #    UNSELECT_TOOL call.
 custom_unselect: PARK_TOOL
 ```
-
-!!! note
-    If `custom_tool_swap` and `custom_unselect` are not set, AFC falls back to the default
-    klipper-toolchanger `SELECT_TOOL T=<n>` and `UNSELECT_TOOL` behavior.
 
 ---
 
@@ -393,4 +395,4 @@ nozzle_led_idx: 1-2
 |---|---|---|---|
 | One lane → one dedicated toolhead | `direct` or `direct_load` | unique per lane | No |
 | Two or more lanes → one toolhead via hub | hub section name (e.g. `HTLF_1`) | same for all sharing lanes | Yes |
-| Standalone toolhead, no AFC lane | *(no lane; use `[AFC_extruder]` only)* | N/A | No |
+| Standalone toolhead, no AFC lane | *(no lane; use `[AFC_extruder]` only)* | N/A | No |

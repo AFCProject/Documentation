@@ -22,6 +22,12 @@ for the macro call to work correctly.
 {% endfor %}
 ```
 
+!!! note "Native and ATC backends"
+    `printer.toolchanger` only exists with klipper-toolchanger. With `backend: native` or
+    `backend: atc`, replace `printer.toolchanger.tool_numbers` with
+    `printer['AFC_Toolchanger Tools'].tool_numbers` in the macros on this page, where `Tools` is the
+    name of your `[AFC_Toolchanger]` section.
+
 ## PRINT_END
 
 ### Dock Active Toolhead Once Done Printing
@@ -39,6 +45,9 @@ gcode:
     M107  
 ```
 
+With `backend: native` or `backend: atc`, use `AFC_UNSELECT_TOOL RESTORE_AXIS=` in place of
+`UNSELECT_TOOL RESTORE_AXIS=""`, and change the moves after it to suit your printer.
+
 ### Turn off Toolhead LEDs Once Done Printing
 
 To turn off all toolhead LEDs once done printing, add the following to your PRINT_END macro.
@@ -47,4 +56,4 @@ To turn off all toolhead LEDs once done printing, add the following to your PRIN
 {% for tool_nr in printer.toolchanger.tool_numbers %}
     AFC_SET_TOOLHEAD_LED MAP=T{tool_nr} TURN_ON=0
 {% endfor %}
-```
+```

@@ -377,6 +377,12 @@ enable_standalone_purge: True
 #    variable can be set to False.
 #
 #    This variable can also be overridden in each AFC_extruder config section.
+standalone_auto_load_unload: True
+#    Default: True
+#    Loads or unloads a standalone tool automatically when its toolhead sensor changes
+#    state. Set to False to load and unload by hand.
+#
+#    This variable can also be overridden in each AFC_extruder config section.
 enable_multiple_mapping: False
 #    Default: False
 #    When enabling, AFC allows the use of mapping multiple T(n) macros to a single

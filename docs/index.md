@@ -43,7 +43,8 @@ different types) can be combined on the same printer. See
   connection, so there are no steppers or pins to configure. Up to four boxes share one chain.
 
 In addition to these standalone units, AFC also supports [**toolchangers**](toolchanger/overview.md),
-including multi-toolhead setups managed through klipper-toolchanger, standalone toolheads (with or
+including multi-toolhead setups managed by AFC itself or through klipper-toolchanger,
+[**hotend changers (ATC)**](toolchanger/atc.md), standalone toolheads (with or
 without IDEX), and the [**Snapmaker U1**](toolchanger/snapmaker.md), which ships with
 AFC-Klipper-Add-On built into its extended firmware.
 
